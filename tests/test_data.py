@@ -1,0 +1,71 @@
+"""Checks the cleaned data against values read directly from the CMHC 2025 file.
+
+Run with `pytest`. Tests that need the file are skipped if
+data/rmr-canada-2025-en.xlsx is not there.
+"""
+
+from pathlib import Path
+
+import pytest
+
+from balloons import find_place, unplaced_cities
+from data_prep import average_rent, build_tables, looks_ok, previous_year, year_from_filename
+
+FILE = Path(__file__).parents[1] / "data" / "rmr-canada-2025-en.xlsx"
+needs_file = pytest.mark.skipif(not FILE.exists(), reason="CMHC 2025 file not in data/")
+
+
+@pytest.fixture(scope="module")
+def tables():
+    return build_tables(FILE.read_bytes())
+
+
+def city(cities, name):
+    return cities[cities.centre == name].iloc[0]
+
+
+def test_year_from_filename():
+    assert year_from_filename("rmr-canada-2025-en.xlsx") == 2025
+    assert year_from_filename("rental.xlsx") is None
+
+
+def test_find_place():
+    assert find_place("Trois-Rivières") == ("QC", -72.54)
+    assert find_place("Ottawa-Gatineau (Qué. part)")[0] == "QC"
+    assert find_place("Ottawa-Gatineau (Ont. part)")[0] == "ON"
+
+
+@needs_file
+def test_cities_and_canada(tables):
+    cities, national = tables
+    assert len(cities) == 43
+    assert looks_ok(cities) == []
+    assert unplaced_cities(cities) == []          # every city has a spot west -> east
+    assert (national.rent_2bed, national.rent_change, national.vacancy) == (1599, 5.0, 3.1)
+
+
+@needs_file
+def test_montreal(tables):
+    m = city(tables[0], "Montréal")
+    assert (m.rent_2bed, m.rent_change, m.vacancy, m.turnover) == (1346, 7.2, 2.9, 9.4)
+    assert round(m.new_tenant_premium, 1) == 21.3
+
+
+@needs_file
+def test_hidden_values_are_gaps(tables):
+    assert city(tables[0], "Calgary").rent_change != city(tables[0], "Calgary").rent_change  # NaN
+
+
+@needs_file
+def test_rent_estimate_matches_official_2bed(tables):
+    """The all-sizes estimate, applied to 2-bedrooms, should be close to CMHC's 2-bed average."""
+    c = tables[0]
+    error = (average_rent(c.new_tenant_2bed, c.same_tenant_2bed, c.turnover) / c.rent_2bed - 1).abs().dropna()
+    assert error.median() < 0.015 and error.max() < 0.05
+
+
+@needs_file
+def test_previous_year(tables):
+    m = city(previous_year(*tables)[0], "Montréal")
+    assert (m.rent_2bed, m.rent_change, m.vacancy) == (1176, 6.3, 2.1)
+    assert m.rent_change_prev != m.rent_change_prev  # not in the file, so a gap

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<!-- The balloon poster. balloons.py replaces __DATA__ with the numbers. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --cream: #f7f1e5; --navy: #1d2b4a; --muted: #8a7f6e; --line: #dccfb9; }
+  body { margin: 0; background: var(--cream); color: var(--navy); font-family: Georgia, serif; }
+  .caps { font: 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+  header { text-align: center; padding: 18px 0 4px; }
+  h1 { font-size: 46px; margin: 0 0 8px; }
+  .hint { font-style: italic; color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: system-ui, sans-serif; }
+  #chart text { paint-order: stroke; stroke: var(--cream); stroke-width: 3px; stroke-linejoin: round; }
+  .sway { transform-box: view-box; animation: sway 5s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+  @media (prefers-reduced-motion: reduce) { .sway { animation: none; } }
+  .city { cursor: pointer; transition: opacity .2s; }
+  #chart.focus .city { opacity: .15; }
+  #chart.focus .city.on { opacity: 1; }
+  .stats { display: flex; justify-content: center; gap: 70px; margin: 0 60px; border-top: 1px solid var(--line); }
+  .stats div { text-align: center; padding-top: 14px; }
+  .stats b { display: block; font-size: 30px; }
+  .note { text-align: center; font-style: italic; color: var(--muted); font-size: 13px; }
+  #tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .12s; width: 260px;
+         background: #fffaf0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+         box-shadow: 0 8px 24px rgba(29,43,74,.16); font: 13px/1.55 system-ui, sans-serif; }
+  #tip h3 { font: 700 19px Georgia, serif; margin: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Canada's Rent Balloons</h1>
+  <div class="caps" id="subtitle"></div>
+  <p class="hint">One balloon per city, from west to east. Hover a balloon or a name to read its story.</p>
+</header>
+<svg id="legend" viewBox="0 0 1200 190"></svg>
+<svg id="chart" viewBox="0 0 1200 690"></svg>
+<div class="stats" id="stats"></div>
+<p class="note" id="note"></p>
+<div id="tip"></div>
+
+<script>
+const DATA = __DATA__;
+
+// ---- settings
+const W = 1200, LEFT = 30, RIGHT = 80, TOP = 40, GROUND = 470;
+const RENT_COLORS = ["#f5d9b8", "#e2794f", "#8c2b3a"];   // cheap -> expensive
+const RENT_STEPS = [100, 200, 250, 500, 1000];            // colour step choices, in $
+const NAVY = "#1d2b4a", ORANGE = "#c8553d", MUTED = "#8a7f6e", GREY = "#d9d2c5";
+const WOBBLE_PX_PER_POINT = 1.5, WOBBLE_MAX_POINTS = 8;   // string wave depth
+const BAND_PX_PER_POINT = 0.3;                            // band thickness
+const BIG_CITIES = ["Montréal", "Toronto", "Vancouver", "Calgary", "Edmonton", "Ottawa-Gatineau (Ont. part)"];
+
+// ---- helpers
+function add(parent, tag, attrs = {}, text) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text !== undefined) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[ch]));
+const pct = v => (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+const money = v => "$" + Math.round(v).toLocaleString("en-CA");
+const moneyK = v => v < 1000 ? "$" + v : "$" + +(v / 1000).toFixed(2) + "k";
+const shortName = n => {
+  n = n.replace("(Ont. part)", "(ON)").replace(/\(Qu[eé]\. part\)/, "(QC)").split(/\s*\/\s*/)[0].replace(/\s+-\s+/g, "-");
+  return n.length > 26 ? n.slice(0, 25) + "…" : n;
+};
+function mix(a, b, t) {
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [rgb(a), rgb(b)];
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t))})`;
+}
+const rentColor = t => t < .5 ? mix(RENT_COLORS[0], RENT_COLORS[1], t * 2) : mix(RENT_COLORS[1], RENT_COLORS[2], t * 2 - 1);
+
+function balloonPath(x, y, r) {
+  return `M ${x} ${y - 1.1 * r} C ${x + .62 * r} ${y - 1.1 * r}, ${x + r} ${y - .68 * r}, ${x + r} ${y - .15 * r}
+    C ${x + r} ${y + .45 * r}, ${x + .45 * r} ${y + .92 * r}, ${x} ${y + r}
+    C ${x - .45 * r} ${y + .92 * r}, ${x - r} ${y + .45 * r}, ${x - r} ${y - .15 * r}
+    C ${x - r} ${y - .68 * r}, ${x - .62 * r} ${y - 1.1 * r}, ${x} ${y - 1.1 * r} Z`;
+}
+
+// One balloon: string (wavy), knot, body, band, dashed base outline, shine.
+let clips = 0;
+function drawBalloon(parent, {x, y, r, color, groundY, wobble = 0, bandPx = 0, ringR = null,
+                               noSwing = false, highlight = false}) {
+  const g = add(parent, "g"), knotY = y + 1.13 * r, len = groundY - knotY, pts = [];
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60, dx = wobble * Math.sin(2 * Math.PI * t * len / 22) * Math.sin(Math.PI * t);
+    pts.push(`${(x + dx).toFixed(1)},${(groundY - t * len).toFixed(1)}`);
+  }
+  add(g, "polyline", {points: pts.join(" "), fill: "none", stroke: NAVY, "stroke-opacity": .5,
+                      "stroke-dasharray": noSwing ? "2 3" : "none"});
+  const k = Math.max(2, .14 * r);
+  add(g, "path", {d: `M ${x - k} ${knotY} L ${x} ${y + r} L ${x + k} ${knotY} Z`, fill: color});
+  const shape = balloonPath(x, y, r);
+  add(g, "path", {d: shape, fill: color, stroke: highlight ? NAVY : "rgba(29,43,74,.25)",
+                  "stroke-width": highlight ? 2.2 : 1});
+  if (bandPx > 0) {
+    const id = "clip" + clips++;
+    add(add(g, "clipPath", {id}), "path", {d: shape});
+    add(g, "rect", {x: x - r, y: y + .35 * r - bandPx / 2, width: 2 * r, height: bandPx,
+                    fill: NAVY, "fill-opacity": .85, "clip-path": `url(#${id})`});
+  }
+  if (ringR) add(g, "path", {d: balloonPath(x, y, ringR), fill: "none", stroke: NAVY,
+                             "stroke-opacity": .55, "stroke-width": .9, "stroke-dasharray": "2 2"});
+  add(g, "ellipse", {cx: x - .38 * r, cy: y - .5 * r, rx: .15 * r, ry: .28 * r, fill: "white",
+                     "fill-opacity": .45, transform: `rotate(-25 ${x - .38 * r} ${y - .5 * r})`});
+  return g;
+}
+
+// ---- scales (from ALL years, so every year is drawn the same way)
+const YEAR = DATA.years[DATA.year], canada = YEAR.canada;
+const everyCity = Object.values(DATA.years).flatMap(y => y.cities);
+const vals = key => everyCity.map(c => c[key]).filter(v => v !== null);
+
+const rentMin = Math.min(...vals("rent")), rentMax = Math.max(...vals("rent"));
+const step = RENT_STEPS.find(s => s >= (rentMax - rentMin) / 6) || 1000;
+const rentFloor = Math.floor(rentMin / step) * step;
+const bins = Math.max(1, Math.ceil((rentMax + 1 - rentFloor) / step));
+const binColor = i => rentColor(bins === 1 ? .5 : i / (bins - 1));
+const rentFill = v => v === null ? GREY : binColor(Math.min(bins - 1, Math.floor((v - rentFloor) / step)));
+
+// x: one fixed slot per city (west -> east), an empty slot between provinces
+const places = {};
+everyCity.forEach(c => places[c.name] = c);
+const order = Object.values(places).sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1]);
+const slots = [];
+order.forEach((c, i) => { if (i && c.province !== order[i - 1].province) slots.push(null); slots.push(c); });
+const slotW = (W - LEFT - RIGHT) / slots.length, xOf = {};
+slots.forEach((c, i) => { if (c) xOf[c.name] = LEFT + slotW * (i + .5); });
+
+// size: area grows with vacancy
+const vacMax = Math.max(...vals("vacancy"), .1);
+const rMax = Math.min(34, Math.max(12, slotW * .85)), rMin = rMax * .35;
+const radius = v => v === null ? rMin : Math.max(rMin, rMax * Math.sqrt(v / vacMax));
+const ringR = canada.vacancy === null ? null : radius(canada.vacancy);
+
+// height: rent change
+const changes = vals("change").concat(Object.values(DATA.years).map(y => y.canada.change).filter(v => v !== null));
+const lo = Math.min(0, ...changes), hi = Math.max(1, ...changes);
+const yTop = TOP + rMax * 1.2, yBottom = GROUND - rMax * 1.3 - 20;
+const yOf = v => yBottom - (v - lo) / (hi - lo) * (yBottom - yTop);
+
+const wobbleOf = s => Math.min(s, WOBBLE_MAX_POINTS) * WOBBLE_PX_PER_POINT;
+const bandOf = p => p === null || p <= 0 ? 0 : p * BAND_PX_PER_POINT;
+
+// ---- chart
+const chart = document.getElementById("chart"), tip = document.getElementById("tip");
+const NAMES_Y = GROUND + 8, STRIP_Y = GROUND + 158;
+add(chart, "line", {x1: LEFT, x2: W - RIGHT, y1: GROUND, y2: GROUND, stroke: "#cbbda4"});
+
+// province strip
+let start = 0;
+slots.concat(null).forEach((c, i) => {
+  if (c) return;
+  const group = slots.slice(start, i);
+  start = i + 1;
+  if (!group.length) return;
+  const x0 = xOf[group[0].name] - slotW / 2, x1 = xOf[group[group.length - 1].name] + slotW / 2;
+  add(chart, "rect", {x: x0, y: STRIP_Y, width: x1 - x0, height: 24, rx: 4,
+                      fill: DATA.provinces.indexOf(group[0].province) % 2 ? "#ebdfca" : "#f0e6d4"});
+  add(chart, "text", {x: (x0 + x1) / 2, y: STRIP_Y + 16, "text-anchor": "middle", "font-size": 11, fill: MUTED},
+      group[0].province);
+});
+add(chart, "text", {x: LEFT, y: STRIP_Y + 44, "font-size": 11, fill: MUTED}, "← WEST");
+add(chart, "text", {x: W - RIGHT, y: STRIP_Y + 44, "font-size": 11, fill: MUTED, "text-anchor": "end"}, "EAST →");
+
+// % axis and Canada line
+const axisX = W - RIGHT + 22, tick = hi - lo <= 6 ? 1 : hi - lo <= 12 ? 2 : 5;
+for (let t = Math.ceil(lo / tick) * tick; t <= hi; t += tick) {
+  add(chart, "line", {x1: LEFT, x2: axisX - 6, y1: yOf(t), y2: yOf(t), stroke: "#dccfb9",
+                      "stroke-dasharray": t === 0 ? "none" : "1 5"});
+  add(chart, "text", {x: axisX, y: yOf(t) + 4, "font-size": 11, fill: MUTED}, t + "%");
+}
+const midY = (yTop + yBottom) / 2;
+add(chart, "text", {x: axisX + 30, y: midY, "font-size": 11, fill: MUTED, "text-anchor": "middle",
+                    transform: `rotate(90 ${axisX + 30} ${midY})`}, "2-BED RENT RISE IN ONE YEAR ↑");
+if (canada.change !== null) {
+  const y = yOf(canada.change);
+  add(chart, "line", {x1: LEFT, x2: axisX - 6, y1: y, y2: y, stroke: ORANGE, "stroke-dasharray": "6 5"});
+  add(chart, "text", {x: axisX - 10, y: y - 6, "font-size": 11, fill: ORANGE, "font-weight": 700,
+                      "text-anchor": "end"}, "CANADA " + pct(canada.change));
+}
+
+// balloons and names
+const byName = Object.fromEntries(YEAR.cities.map(c => [c.name, c]));
+order.forEach((place, i) => {
+  const x = xOf[place.name], c = byName[place.name];
+  const selected = place.name === DATA.selected, big = BIG_CITIES.includes(place.name);
+  const placed = c && c.change !== null;
+  const label = add(chart, "text", {
+    x: x + 3.5, y: NAMES_Y, "text-anchor": "end", transform: `rotate(-90 ${x + 3.5} ${NAMES_Y})`,
+    "font-size": selected || big ? 11.5 : 10, "font-weight": selected || big ? 700 : 400,
+    "font-style": placed ? "normal" : "italic", class: "city",
+    fill: selected ? ORANGE : big ? NAVY : placed ? MUTED : "#c2b8a6"}, shortName(place.name));
+  if (!placed) return;
+
+  const sway = add(chart, "g", {class: "sway city"});
+  sway.style.transformOrigin = `${x}px ${GROUND}px`;
+  sway.style.animationDuration = 4 + (i * 7 % 10) / 5 + "s";
+  sway.style.animationDelay = -(i * 3 % 7) + "s";
+  drawBalloon(sway, {x, y: yOf(c.change), r: radius(c.vacancy), groundY: GROUND, color: rentFill(c.rent),
+                     wobble: c.swing === null ? 0 : wobbleOf(c.swing), noSwing: c.swing === null,
+                     bandPx: bandOf(c.premium), ringR, highlight: selected});
+
+  [sway, label].forEach(el => {
+    el.addEventListener("mouseenter", () => {
+      chart.classList.add("focus"); sway.classList.add("on"); label.classList.add("on");
+      tip.innerHTML = story(c); tip.style.opacity = 1;
+    });
+    el.addEventListener("mousemove", e => {
+      const below = e.pageY + 16 + tip.offsetHeight < document.body.scrollHeight;
+      tip.style.left = Math.min(e.pageX + 16, innerWidth - 290) + "px";
+      tip.style.top = (below ? e.pageY + 16 : e.pageY - tip.offsetHeight - 12) + "px";
+    });
+    el.addEventListener("mouseleave", () => {
+      chart.classList.remove("focus"); sway.classList.remove("on"); label.classList.remove("on");
+      tip.style.opacity = 0;
+    });
+  });
+});
+
+// hover card: one line per balloon part
+function story(c) {
+  const na = "not available";
+  const steady = c.swing < 1 ? "steady" : c.swing < 3 ? "a bit wobbly" : "wobbly";
+  const lines = [
+    ["⬆", `2-bed rent rose <b>${pct(c.change)}</b>` + (canada.change !== null ? ` (Canada ${pct(canada.change)})` : "")],
+    ["🎨", c.rent === null ? "Average rent: " + na : `Average rent, all sizes: <b>${money(c.rent)}</b>/month`],
+    ["🎈", c.vacancy === null ? "Vacancy: " + na : `<b>${c.vacancy.toFixed(1)}%</b> of apartments empty`
+      + (canada.vacancy !== null ? ` (Canada ${canada.vacancy.toFixed(1)}%)` : "")],
+    ["🎀", c.premium === null ? "New tenants: " + na
+      : c.premium > 0 ? `New tenants pay <b>${c.premium.toFixed(0)}%</b> more` : "New tenants pay about the same or less"],
+    ["〰", c.swing === null ? "Stability: " + na
+      : `<b>${steady}</b>: the rise changed by <b>${c.swing.toFixed(1)} pts</b> from the year before`],
+  ];
+  return `<h3>${esc(c.name)} <span class="caps">${esc(c.province)}</span></h3>`
+    + `<div class="caps">Oct ${DATA.year - 1} → Oct ${DATA.year}</div>`
+    + lines.map(([icon, text]) => `<div>${icon} ${text}</div>`).join("");
+}
+
+// ---- legend: labelled examples at the chart's real scale
+const legend = document.getElementById("legend"), G = 112, COL = 240, mid = RENT_COLORS[1];
+function key(col, title, lines, examples) {
+  const cx = col * COL + COL / 2, gap = Math.min(52, 170 / examples.length);
+  add(legend, "line", {x1: cx - 90, x2: cx + 90, y1: G, y2: G, stroke: "#dccfb9"});
+  examples.forEach((ex, i) => {
+    const x = cx + (i - (examples.length - 1) / 2) * gap;
+    drawBalloon(legend, {x, groundY: G, color: mid, r: 10, y: 50, ...ex.balloon});
+    add(legend, "text", {x, y: G + 14, "text-anchor": "middle", "font-size": 10, fill: "#6f6555"}, ex.label);
+  });
+  add(legend, "text", {x: cx, y: G + 38, "text-anchor": "middle", "font-size": 11, "letter-spacing": "1.5",
+                       "font-weight": 700, fill: NAVY}, title);
+  lines.forEach((t, i) => add(legend, "text", {x: cx, y: G + 54 + i * 15, "text-anchor": "middle",
+                                               "font-size": 12, fill: "#6f6555"}, t));
+}
+key(0, "HEIGHT", ["2-bed rent rise in a year:", "read it on the % axis"],
+    [2, 5, 8].map((v, i) => ({label: "+" + v + "%", balloon: {y: 80 - i * 22}})));
+key(1, "SIZE", ["vacancy (empty homes). Dashed",
+                ringR ? `outline = Canada, ${canada.vacancy.toFixed(1)}%` : "outline = Canada"],
+    [1, 3, 6].map(v => ({label: v + "%", balloon: {r: radius(v), y: 78 - 1.1 * radius(v), ringR}})));
+key(2, "COLOUR", ["average rent, all sizes,", `in $${step.toLocaleString("en-CA")} steps`],
+    Array.from({length: bins}, (_, i) => ({label: bins > 4 && i % 2 ? "" : moneyK(rentFloor + i * step),
+                                           balloon: {color: binColor(i), r: 9, y: 64}})));
+key(3, "BAND", ["how much more new tenants", "pay than people who stayed"],
+    [10, 20, 30].map(p => ({label: p + "%", balloon: {r: 15, y: 60, bandPx: bandOf(p)}})));
+key(4, "STRING", ["how much the 2-bed rent rise changed", "vs. the year before (5%→7% = 2 pts)"],
+    [0, 2, 4].map(p => ({label: p ? p + " pts" : "0", balloon: {r: 9, y: 30, wobble: wobbleOf(p)}})));
+
+// ---- title, Canada numbers, note
+const yearList = Object.keys(DATA.years).sort();
+document.getElementById("subtitle").textContent = `October ${DATA.year} · ${YEAR.cities.length} cities · CMHC Rental Market Survey`
+  + (yearList.length > 1 ? ` · same scales for ${yearList[0]}–${yearList[yearList.length - 1]}` : "");
+const show = (v, f) => v === null ? "–" : f(v);
+document.getElementById("stats").innerHTML = [
+  [show(canada.rent, money), "Avg rent, all sizes, Canada"], [show(canada.change, pct), "2-bed rent rise, Canada"],
+  [show(canada.vacancy, v => v.toFixed(1) + "%"), "Vacancy, Canada"], [YEAR.cities.length, "Cities"],
+].map(([v, label]) => `<div><b>${v}</b><span class="caps">${label}</span></div>`).join("");
+const floated = YEAR.cities.filter(c => c.change === null).map(c => esc(shortName(c.name)));
+if (floated.length) document.getElementById("note").innerHTML =
+  `🎈 ${floated.length} ${floated.length > 1 ? "cities" : "city"} floated away (CMHC hid the rent change): ${floated.join(", ")}.`;
+</script>
+</body>
+</html>
