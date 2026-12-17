@@ -19,7 +19,7 @@ The idea comes from the house in *Up*: every city carries its rent around, and h
 | Height | 2-bedroom rent change in one year | % axis on the right, dashed line = Canada |
 | Size | vacancy rate (all sizes) | dashed outline = Canada's vacancy; bigger than the outline = more empty homes than Canada |
 | Colour | average rent, all sizes (estimated, see below) | $200–250 steps, matched to the swatches in the legend |
-| Band (diagonal) | how much more new tenants pay than sitting tenants (all sizes) | 0.3 px thick per %, examples at 10/20/30% |
+| Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (all sizes) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
 | String and sway | stability: change in the 2-bedroom rent increase vs. the year before | 1.5 px of wave depth and 0.5° of sway per point, ruler at 0/2/4 pts. Steady cities barely move. |
 
 Cities are ordered west to east. Cities whose rent change CMHC hid have no balloon (their name is greyed out).
