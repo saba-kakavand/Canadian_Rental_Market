@@ -35,9 +35,9 @@ October 2025:
 | Size | vacancy rate (all sizes) | dashed outline = Canada's vacancy; bigger than the outline = more empty homes than Canada |
 | Colour | average rent, all sizes (estimated, see below) | $200 or $250 steps, matched to the swatches in the legend |
 | Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (all sizes) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
-| String and sway | stability: change in the 2-bedroom rent increase vs. the year before | 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend |
+| String and sway | stability: change in the 2-bedroom rent increase vs. the year before | 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend. A dashed string means CMHC hid last year's rise, so there's nothing to compare |
 
-The legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data, so they change with the year.
+The legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data, so they change with the year. All years share the same scales, so when a later year has a city with more empty homes (Kelowna, 8.1% in 2026), every balloon gets a little smaller.
 
 Hovering a balloon shows the exact numbers, last year's rise, how many homes got a new tenant, and the average rent for each apartment size:
 
