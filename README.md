@@ -62,18 +62,18 @@ balloons.py       city positions (west to east) and data for the poster
 balloons.html     draws the poster (SVG + JavaScript)
 tests/test_data.py
 notebooks/cmhc_analysis.ipynb   my original analysis with static charts
-data/             CMHC files go here (not on GitHub)
+data/             the CMHC files (2025 and 2026)
 ```
 
 ## Run it
 
-The CMHC files are not in this repo. Download *Rental Market Survey, Canada* from CMHC (Rental Market Report data tables) and keep the year in the file name, e.g. `rmr-canada-2025-en.xlsx`. I use the 2025 and 2026 files. The app reads every file in `data/`, or asks you to upload them if the folder is empty.
+The 2025 and 2026 CMHC files are in `data/`, so the app works as soon as it starts. To add a year, download *Rental Market Survey, Canada* from CMHC (Rental Market Report data tables), keep the year in the file name (e.g. `rmr-canada-2027-en.xlsx`) and put it in `data/`. If the folder is empty, the app asks you to upload the files instead.
 
 ### Streamlit Community Cloud (no install)
 
 1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub and click **Create app**.
 2. Repository `saba-kakavand/Canadian_Rental_Market`, branch `main`, main file `app.py`. Under **Advanced settings**, pick Python 3.12.
-3. Click **Deploy**, then drop both CMHC files into the upload box.
+3. Click **Deploy**.
 4. After a new commit, use **Manage app → ⋮ → Reboot app** if the change doesn't show up.
 
 ### GitHub Codespaces
@@ -82,7 +82,7 @@ On the repo page, click **Code → Codespaces → Create codespace on main**. Th
 
 ### On my computer
 
-Put the file(s) in `data/`, then:
+The data is already in `data/`, so just run:
 
 ```bash
 pip install -r requirements.txt
@@ -96,7 +96,7 @@ The app opens at http://localhost:8501.
 
 ## Test it
 
-The tests compare the cleaned data with values I read straight from the 2025 file (Montréal $1,346, +7.2%, 2.9% vacancy; Canada $1,599, +5.0%, 3.1%). They also check that the all-sizes estimate stays close to CMHC's 2-bedroom average and that every city has a place on the west-to-east line. Tests that need the file are skipped if it isn't in `data/`.
+The tests compare the cleaned data with values I read straight from the 2025 file (Montréal $1,346, +7.2%, 2.9% vacancy; Canada $1,599, +5.0%, 3.1%). They also check that the all-sizes estimate stays close to CMHC's 2-bedroom average and that every city has a place on the west-to-east line. The last test checks that the 2026 file repeats the 2025 numbers in its "last year" columns.
 
 ```bash
 pip install pytest
@@ -110,7 +110,7 @@ To check the app by hand, hover Montréal (orange name), check that the card mat
 
 ## Data
 
-Canada Mortgage and Housing Corporation (CMHC), *Rental Market Survey, Canada*. All rights belong to CMHC. The data files are not included in this repo. Values CMHC hides appear as gaps, and its quality ratings (a to d) are not used.
+Canada Mortgage and Housing Corporation (CMHC), *Rental Market Survey, Canada*. All rights belong to CMHC. The files in `data/` are CMHC's, unchanged. Values CMHC hides appear as gaps, and its quality ratings (a to d) are not used.
 
 ## How it started
 

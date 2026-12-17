@@ -1,6 +1,3 @@
-# The CMHC data file is not shared in this repo (see data/README.md)
-data/*.xlsx
-
 # Python clutter
 __pycache__/
 .ipynb_checkpoints/
