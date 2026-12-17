@@ -69,3 +69,11 @@ def test_previous_year(tables):
     m = city(previous_year(*tables)[0], "Montréal")
     assert (m.rent_2bed, m.rent_change, m.vacancy) == (1176, 6.3, 2.1)
     assert m.rent_change_prev != m.rent_change_prev  # not in the file, so a gap
+
+
+@needs_file
+def test_stability(tables):
+    """Same 'steadiest cities' numbers as in my notebook."""
+    c = tables[0]
+    assert round(city(c, "Toronto").stability, 1) == 0.7
+    assert round(city(c, "Moncton").stability, 1) == 0.1

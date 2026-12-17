@@ -13,8 +13,9 @@
   svg { display: block; width: 100%; height: auto; overflow: visible; }
   svg text { font-family: system-ui, sans-serif; }
   #chart text { paint-order: stroke; stroke: var(--cream); stroke-width: 3px; stroke-linejoin: round; }
-  .sway { transform-box: view-box; animation: sway 5s ease-in-out infinite alternate; }
-  @keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+  /* each balloon sets --sway (degrees) from its stability: steady cities barely move */
+  .sway { transform-box: view-box; animation: sway 4s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(calc(-1deg * var(--sway))); } to { transform: rotate(calc(1deg * var(--sway))); } }
   @media (prefers-reduced-motion: reduce) { .sway { animation: none; } }
   .city { cursor: pointer; transition: opacity .2s; }
   #chart.focus .city { opacity: .15; }
@@ -33,7 +34,8 @@
 <header>
   <h1>Canada's Rent Balloons</h1>
   <div class="caps" id="subtitle"></div>
-  <p class="hint">One balloon per city, from west to east. Hover a balloon or a name to read its story.</p>
+  <p class="hint">Like the house in <i>Up</i>, every city carries its rent. The more unsteady the rent rise, the more its balloon wobbles.<br>
+  One balloon per city, from west to east. Hover a balloon or a name to read its story.</p>
 </header>
 <svg id="legend" viewBox="0 0 1200 190"></svg>
 <svg id="chart" viewBox="0 0 1200 690"></svg>
@@ -50,7 +52,8 @@ const RENT_COLORS = ["#f5d9b8", "#e2794f", "#8c2b3a"];   // cheap -> expensive
 const RENT_STEPS = [100, 200, 250, 500, 1000];            // colour step choices, in $
 const NAVY = "#1d2b4a", ORANGE = "#c8553d", MUTED = "#8a7f6e", GREY = "#d9d2c5";
 const WOBBLE_PX_PER_POINT = 1.5, WOBBLE_MAX_POINTS = 8;   // string wave depth
-const BAND_PX_PER_POINT = 0.3;                            // band thickness
+const BAND_PX_PER_POINT = 0.3, BAND_ANGLE = -30;          // band thickness, tilt in degrees
+const SWAY_DEG_PER_POINT = 0.5;                           // how far a balloon sways per point of instability
 const BIG_CITIES = ["Montréal", "Toronto", "Vancouver", "Calgary", "Edmonton", "Ottawa-Gatineau (Ont. part)"];
 
 // ---- helpers
@@ -86,7 +89,7 @@ function balloonPath(x, y, r) {
 // One balloon: string (wavy), knot, body, band, dashed base outline, shine.
 let clips = 0;
 function drawBalloon(parent, {x, y, r, color, groundY, wobble = 0, bandPx = 0, ringR = null,
-                               noSwing = false, highlight = false}) {
+                               noSwing = false}) {
   const g = add(parent, "g"), knotY = y + 1.13 * r, len = groundY - knotY, pts = [];
   for (let i = 0; i <= 60; i++) {
     const t = i / 60, dx = wobble * Math.sin(2 * Math.PI * t * len / 22) * Math.sin(Math.PI * t);
@@ -97,13 +100,13 @@ function drawBalloon(parent, {x, y, r, color, groundY, wobble = 0, bandPx = 0, r
   const k = Math.max(2, .14 * r);
   add(g, "path", {d: `M ${x - k} ${knotY} L ${x} ${y + r} L ${x + k} ${knotY} Z`, fill: color});
   const shape = balloonPath(x, y, r);
-  add(g, "path", {d: shape, fill: color, stroke: highlight ? NAVY : "rgba(29,43,74,.25)",
-                  "stroke-width": highlight ? 2.2 : 1});
+  add(g, "path", {d: shape, fill: color, stroke: "rgba(29,43,74,.25)"});
   if (bandPx > 0) {
     const id = "clip" + clips++;
     add(add(g, "clipPath", {id}), "path", {d: shape});
-    add(g, "rect", {x: x - r, y: y + .35 * r - bandPx / 2, width: 2 * r, height: bandPx,
-                    fill: NAVY, "fill-opacity": .85, "clip-path": `url(#${id})`});
+    const band = add(add(g, "g", {"clip-path": `url(#${id})`}), "rect", {x: x - 2 * r, y: y + .1 * r - bandPx / 2,
+                      width: 4 * r, height: bandPx, fill: NAVY, "fill-opacity": .85});
+    band.setAttribute("transform", `rotate(${BAND_ANGLE} ${x} ${y + .1 * r})`);
   }
   if (ringR) add(g, "path", {d: balloonPath(x, y, ringR), fill: "none", stroke: NAVY,
                              "stroke-opacity": .55, "stroke-width": .9, "stroke-dasharray": "2 2"});
@@ -147,6 +150,7 @@ const yOf = v => yBottom - (v - lo) / (hi - lo) * (yBottom - yTop);
 
 const wobbleOf = s => Math.min(s, WOBBLE_MAX_POINTS) * WOBBLE_PX_PER_POINT;
 const bandOf = p => p === null || p <= 0 ? 0 : p * BAND_PX_PER_POINT;
+const swayOf = s => Math.min(s, WOBBLE_MAX_POINTS) * SWAY_DEG_PER_POINT;
 
 // ---- chart
 const chart = document.getElementById("chart"), tip = document.getElementById("tip");
@@ -201,11 +205,12 @@ order.forEach((place, i) => {
 
   const sway = add(chart, "g", {class: "sway city"});
   sway.style.transformOrigin = `${x}px ${GROUND}px`;
-  sway.style.animationDuration = 4 + (i * 7 % 10) / 5 + "s";
+  sway.style.setProperty("--sway", c.swing === null ? 0 : swayOf(c.swing));
+  sway.style.animationDuration = 3 + (i * 7 % 10) / 5 + "s";
   sway.style.animationDelay = -(i * 3 % 7) + "s";
   drawBalloon(sway, {x, y: yOf(c.change), r: radius(c.vacancy), groundY: GROUND, color: rentFill(c.rent),
                      wobble: c.swing === null ? 0 : wobbleOf(c.swing), noSwing: c.swing === null,
-                     bandPx: bandOf(c.premium), ringR, highlight: selected});
+                     bandPx: bandOf(c.premium), ringR});
 
   [sway, label].forEach(el => {
     el.addEventListener("mouseenter", () => {
@@ -250,7 +255,12 @@ function key(col, title, lines, examples) {
   add(legend, "line", {x1: cx - 90, x2: cx + 90, y1: G, y2: G, stroke: "#dccfb9"});
   examples.forEach((ex, i) => {
     const x = cx + (i - (examples.length - 1) / 2) * gap;
-    drawBalloon(legend, {x, groundY: G, color: mid, r: 10, y: 50, ...ex.balloon});
+    const holder = ex.sway === undefined ? legend : add(legend, "g", {class: "sway"});
+    if (ex.sway !== undefined) {
+      holder.style.transformOrigin = `${x}px ${G}px`;
+      holder.style.setProperty("--sway", ex.sway);
+    }
+    drawBalloon(holder, {x, groundY: G, color: mid, r: 10, y: 50, ...ex.balloon});
     add(legend, "text", {x, y: G + 14, "text-anchor": "middle", "font-size": 10, fill: "#6f6555"}, ex.label);
   });
   add(legend, "text", {x: cx, y: G + 38, "text-anchor": "middle", "font-size": 11, "letter-spacing": "1.5",
@@ -268,8 +278,8 @@ key(2, "COLOUR", ["average rent, all sizes,", `in $${step.toLocaleString("en-CA"
                                            balloon: {color: binColor(i), r: 9, y: 64}})));
 key(3, "BAND", ["how much more new tenants", "pay than people who stayed"],
     [10, 20, 30].map(p => ({label: p + "%", balloon: {r: 15, y: 60, bandPx: bandOf(p)}})));
-key(4, "STRING", ["how much the 2-bed rent rise changed", "vs. the year before (5%→7% = 2 pts)"],
-    [0, 2, 4].map(p => ({label: p ? p + " pts" : "0", balloon: {r: 9, y: 30, wobble: wobbleOf(p)}})));
+key(4, "STRING & SWAY", ["how much the 2-bed rent rise changed", "vs. the year before (5%→7% = 2 pts)"],
+    [0, 2, 4].map(p => ({label: p ? p + " pts" : "0", sway: swayOf(p), balloon: {r: 9, y: 30, wobble: wobbleOf(p)}})));
 
 // ---- title, Canada numbers, note
 const yearList = Object.keys(DATA.years).sort();

@@ -2,6 +2,8 @@
 
 An interactive Streamlit dashboard of CMHC's *Rental Market Survey* for 43 Canadian cities. Each city is a balloon that shows five things at once, and hovering a balloon tells that city's story.
 
+The idea comes from the house in *Up*: every city carries its rent around, and how steady the rent is decides whether people can stay put. I've watched neighbours move because of rent increases, so the balloons of cities with unsteady rent increases visibly wobble.
+
 ![Balloon poster, October 2025](docs/balloons.png)
 
 **Key findings (October 2025)**
@@ -17,8 +19,8 @@ An interactive Streamlit dashboard of CMHC's *Rental Market Survey* for 43 Canad
 | Height | 2-bedroom rent change in one year | % axis on the right, dashed line = Canada |
 | Size | vacancy rate (all sizes) | dashed outline = Canada's vacancy; bigger than the outline = more empty homes than Canada |
 | Colour | average rent, all sizes (estimated, see below) | $200–250 steps, matched to the swatches in the legend |
-| Band | how much more new tenants pay than sitting tenants (all sizes) | 0.3 px per %, examples at 10/20/30% |
-| String | change in the 2-bedroom rent increase vs. the year before | 1.5 px of wave depth per point, ruler at 0/2/4 pts |
+| Band (diagonal) | how much more new tenants pay than sitting tenants (all sizes) | 0.3 px thick per %, examples at 10/20/30% |
+| String and sway | stability: change in the 2-bedroom rent increase vs. the year before | 1.5 px of wave depth and 0.5° of sway per point, ruler at 0/2/4 pts. Steady cities barely move. |
 
 Cities are ordered west to east. Cities whose rent change CMHC hid have no balloon (their name is greyed out).
 
@@ -32,7 +34,7 @@ Cities are ordered west to east. Cities whose rent change CMHC hid have no ballo
    I checked this method on 2-bedrooms, where CMHC's official average exists: it's off by 0.7% for the typical city and by 4.4% at most. I did **not** use the same idea for rent *change*, because comparing two yearly averages put Montréal at +15.6% when CMHC's same-building change is +7.2%. Height and string therefore use CMHC's official 2-bedroom change.
 3. **Several years:** every file in `data/` is loaded, and the year is read from the file name. Each file also contains the previous year's basic numbers, so if a year's file is missing it is rebuilt from the next one. All years share the same scales, so they can be compared.
 4. **Poster** (`balloons.py` + `balloons.html`): Python puts the cities in west-to-east order and passes the numbers as JSON to a small SVG page, which `st.iframe` shows in the app.
-5. **Dig deeper** (`app.py`): a lollipop ranking for any measure, new vs. sitting tenant rent by bedroom type, and the cleaned table as a CSV download.
+5. **Dig deeper** (`app.py`): a lollipop ranking for any measure (including "wobble", to compare every city's stability), new vs. sitting tenant rent by bedroom type, and the cleaned table as a CSV download.
 
 ## Files
 

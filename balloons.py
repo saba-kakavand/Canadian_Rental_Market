@@ -68,7 +68,7 @@ def city_rows(cities):
             "vacancy": number(c.vacancy),                            # size
             "rent": number(c.rent_all),                              # colour
             "premium": number(c.new_tenant_premium),                 # band
-            "swing": number(abs(c.rent_change - c.rent_change_prev)),  # string
+            "swing": number(c.stability),                            # string and sway
         })
     return rows
 

@@ -59,6 +59,9 @@ def build_tables(excel_bytes):
         df["rent_all" + s] = average_rent(df["new_tenant_total" + s], df["same_tenant_total" + s], df["turnover" + s])
         df["new_tenant_premium" + s] = (df["new_tenant_total" + s] / df["same_tenant_total" + s] - 1) * 100
 
+    # stability: how much the 2-bed rent rise changed from the year before (in points)
+    df["stability"] = (df.rent_change - df.rent_change_prev).abs()
+
     cities = df[df.is_city].drop(columns="is_city").reset_index(drop=True)
     national = df[df.centre == "Canada CMAs"].iloc[0]
     return cities, national

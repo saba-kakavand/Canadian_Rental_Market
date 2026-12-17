@@ -21,6 +21,7 @@ METRICS = {  # label: (column, unit)
     "Vacancy rate": ("vacancy", "%"),
     "New-tenant premium": ("new_tenant_premium", "%"),
     "Turnover rate": ("turnover", "%"),
+    "Wobble: change in the rent rise vs. last year": ("stability", "pts"),
 }
 
 
@@ -77,7 +78,8 @@ def dumbbell(labels, sitting, new):
 def style(fig, unit, rows):
     fig.update_layout(height=max(300, 24 * rows + 100), margin=dict(l=10, r=10, t=40, b=10),
                       plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
-    fig.update_xaxes(gridcolor="#eee8dd", tickprefix="$" if unit == "$" else "", ticksuffix="%" if unit == "%" else "")
+    fig.update_xaxes(gridcolor="#eee8dd", tickprefix="$" if unit == "$" else "",
+                     ticksuffix={"%": "%", "pts": " pts"}.get(unit, ""))
     return fig
 
 
