@@ -334,7 +334,8 @@ stories.forEach(st => {
 });
 
 // ---- subtitle and Canada numbers
-document.getElementById("subtitle").textContent = `October ${DATA.year} · ${order.length} cities · CMHC Rental Market Survey`;
+document.getElementById("subtitle").textContent =
+  `October ${DATA.year - 1} to October ${DATA.year} · ${order.length} cities · CMHC Rental Market Survey`;
 const show = (v, f) => v === null ? "–" : f(v);
 document.getElementById("stats").innerHTML = [
   [show(canada.rent, money), "Avg rent, all sizes, Canada"], [show(canada.change, pct), "2-bed rent rise, Canada"],
