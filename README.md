@@ -12,7 +12,15 @@ When I was checking the data I found myself lost in numbers. My first charts in 
 
 ![My first sketch](docs/sketch.png)
 
-## Key findings (October 2025)
+## Key findings
+
+October 2026, compared with 2025:
+- Rent rises slowed down almost everywhere. Canada went from +5.0% to +2.6%, and vacancy rose from 3.1% to 4.3%.
+- Calgary is the only city where 2-bedroom rent went down (-1.6%), and it has the most empty homes (6.6%).
+- Thunder Bay had the biggest rise (+8.8%).
+- Saguenay and Sherbrooke were the most wobbly: their rise dropped from about +10% to under +4%.
+
+October 2025:
 
 - The biggest rent increases are in smaller Quebec and Atlantic cities: Saguenay (+10.9%), Sherbrooke (+9.8%) and St. John's (+7.6%), all with low vacancy (1.3% to 2.7%).
 - Vancouver, Toronto and Kelowna have the highest average rent across all sizes (about $1,880 to $1,930), but their rent rose slowly (2.2% to 3.4%).
@@ -28,6 +36,8 @@ When I was checking the data I found myself lost in numbers. My first charts in 
 | Colour | average rent, all sizes (estimated, see below) | $200 or $250 steps, matched to the swatches in the legend |
 | Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (all sizes) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
 | String and sway | stability: change in the 2-bedroom rent increase vs. the year before | 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend |
+
+The legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data, so they change with the year.
 
 Hovering a balloon shows the exact numbers, last year's rise, how many homes got a new tenant, and the average rent for each apartment size:
 
@@ -61,13 +71,13 @@ data/             CMHC files go here (not on GitHub)
 
 ## Run it
 
-The CMHC files are not in this repo. Download *Rental Market Survey, Canada* from CMHC (Rental Market Report data tables) and keep the year in the file name, e.g. `rmr-canada-2025-en.xlsx`. The app reads every file in `data/`, or asks you to upload them if the folder is empty.
+The CMHC files are not in this repo. Download *Rental Market Survey, Canada* from CMHC (Rental Market Report data tables) and keep the year in the file name, e.g. `rmr-canada-2025-en.xlsx`. I use the 2025 and 2026 files, which give 2024 to 2026 (2024 comes from the 2025 file's "last year" columns, so it has no wobble). The app reads every file in `data/`, or asks you to upload them if the folder is empty.
 
 ### Streamlit Community Cloud (no install)
 
 1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub and click **Create app**.
 2. Repository `saba-kakavand/Canadian_Rental_Market`, branch `main`, main file `app.py`. Under **Advanced settings**, pick Python 3.12.
-3. Click **Deploy**, then drop the CMHC file(s) into the upload box.
+3. Click **Deploy**, then drop both CMHC files into the upload box.
 4. After a new commit, use **Manage app → ⋮ → Reboot app** if the change doesn't show up.
 
 ### GitHub Codespaces

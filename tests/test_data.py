@@ -1,7 +1,7 @@
 """Checks the cleaned data against values read directly from the CMHC 2025 file.
 
 Run with `pytest`. Tests that need the file are skipped if
-data/rmr-canada-2025-en.xlsx is not there.
+data/rmr-canada-2025-en.xlsx is not there (and the last test also needs the 2026 file).
 """
 
 from pathlib import Path
@@ -86,3 +86,17 @@ def test_stability(tables):
     c = tables[0]
     assert round(city(c, "Toronto").stability, 1) == 0.7
     assert round(city(c, "Moncton").stability, 1) == 0.1
+
+
+FILE_2026 = FILE.with_name("rmr-canada-2026-en.xlsx")
+
+
+@pytest.mark.skipif(not (FILE.exists() and FILE_2026.exists()), reason="2025 and 2026 files not in data/")
+def test_years_agree(tables):
+    """The 2026 file's 'last year' columns should repeat the 2025 file exactly."""
+    new, _ = build_tables(FILE_2026.read_bytes())
+    both = tables[0].merge(new, on="centre", suffixes=("", "_next"))
+    assert len(both) == 43
+    for name in ["vacancy", "rent_2bed", "rent_change", "rent_all"]:
+        assert (both[name] - both[name + "_prev_next"]).abs().max() < 0.01
+    assert city(new, "Calgary").rent_change == -1.6
