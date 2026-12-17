@@ -65,6 +65,15 @@ def test_rent_estimate_matches_official_2bed(tables):
 
 
 @needs_file
+def test_rent_by_size(tables):
+    """Hover card: bigger apartments cost more (Montréal: studio $988 ... 3+ bed $1,611)."""
+    m = city(tables[0], "Montréal")
+    sizes = [round(m[f"rent_est_{b}"]) for b in ["studio", "1bed", "2bed", "3bed"]]
+    assert sizes == sorted(sizes) and sizes[0] == 988 and sizes[3] == 1611
+    assert m.rent_all == m.rent_est_total
+
+
+@needs_file
 def test_previous_year(tables):
     m = city(previous_year(*tables)[0], "Montréal")
     assert (m.rent_2bed, m.rent_change, m.vacancy) == (1176, 6.3, 2.1)

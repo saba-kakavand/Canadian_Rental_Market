@@ -6,6 +6,12 @@ I got the idea from the house in *Up*: every city carries its rent around, and h
 
 ![Balloon poster, October 2025](docs/balloons.png)
 
+## How it started
+
+When I was checking the data I found myself lost in numbers. My first charts in the [notebook](notebooks/cmhc_analysis.ipynb) were the usual ones: a lollipop for ranking, a boxplot for distribution and a scatter plot for correlation. They answered questions, but they didn't give me a feeling for what is happening in the rent market. So I sketched a chart where each city is a balloon: colour for rent, size for vacancy, height for the rent rise and a wavy string for stability.
+
+![My first sketch](docs/sketch.png)
+
 ## Key findings (October 2025)
 
 - The biggest rent increases are in smaller Quebec and Atlantic cities: Saguenay (+10.9%), Sherbrooke (+9.8%) and St. John's (+7.6%), all with low vacancy (1.3% to 2.7%).
@@ -23,6 +29,10 @@ I got the idea from the house in *Up*: every city carries its rent around, and h
 | Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (all sizes) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
 | String and sway | stability: change in the 2-bedroom rent increase vs. the year before | 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend |
 
+Hovering a balloon shows the exact numbers, last year's rise, how many homes got a new tenant, and the average rent for each apartment size:
+
+<img src="docs/hover.png" alt="Hover card for Montréal" width="520">
+
 Cities are ordered west to east. If CMHC hid a city's rent change, the city has no balloon and its name is grey.
 
 ## What I did
@@ -32,7 +42,7 @@ Cities are ordered west to east. If CMHC hid a city's rent change, the city has 
 
    `average rent = turnover × new-tenant rent + (1 − turnover) × sitting-tenant rent`
 
-   I tested it on 2-bedrooms, where CMHC does publish the average: it's off by 0.7% for the typical city and 4.4% at worst. For rent *change* the same trick didn't work (it put Montréal at +15.6%, while CMHC's same-building change is +7.2%), so height and string use CMHC's official 2-bedroom change.
+   I tested it on 2-bedrooms, where CMHC does publish the average: it's off by 0.7% for the typical city and 4.4% at worst. For rent *change* the same trick didn't work (it put Montréal at +15.6%, while CMHC's same-building change is +7.2%), so height and string use CMHC's official 2-bedroom change. I also tried a rise for each size by comparing the two yearly averages. For the same city, the sizes were often 8 points apart, and even the 2-bedroom number was about 2 points off CMHC's official one, so that's mostly noise. The 2-bedroom change is the only rise CMHC measures on the same apartments, which is why it's the only one I show. Everything else on the poster (colour, size, band) is for all sizes.
 3. Several years. The app loads every file in `data/` and reads the year from the file name. Each file also has last year's basic numbers, so a missing year is rebuilt from the next file. All years use the same scales, so you can compare them.
 4. Poster (`balloons.py` + `balloons.html`). Python puts the cities in west-to-east order and passes the numbers as JSON to a small SVG page, which `st.iframe` shows in the app.
 5. Dig deeper (`app.py`). A lollipop ranking for any measure (including "wobble", to compare every city's stability), new vs. sitting tenant rent by bedroom type, and the cleaned table as a CSV download.

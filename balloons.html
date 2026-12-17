@@ -24,10 +24,13 @@
   .stats div { text-align: center; padding-top: 14px; }
   .stats b { display: block; font-size: 30px; }
   .note { text-align: center; font-style: italic; color: var(--muted); font-size: 13px; }
-  #tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .12s; width: 260px;
+  #tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .12s; width: 280px;
          background: #fffaf0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
          box-shadow: 0 8px 24px rgba(29,43,74,.16); font: 13px/1.55 system-ui, sans-serif; }
   #tip h3 { font: 700 19px Georgia, serif; margin: 0; }
+  #tip .sizes { width: 100%; border-collapse: collapse; font-size: 11px; color: var(--muted); }
+  #tip .sizes td { text-align: center; padding: 2px 0; }
+  #tip .sizes b { color: var(--navy); font-size: 13px; }
 </style>
 </head>
 <body>
@@ -225,7 +228,7 @@ order.forEach((place, i) => {
     });
     el.addEventListener("mousemove", e => {
       const below = e.pageY + 16 + tip.offsetHeight < document.body.scrollHeight;
-      tip.style.left = Math.min(e.pageX + 16, innerWidth - 290) + "px";
+      tip.style.left = Math.min(e.pageX + 16, innerWidth - 310) + "px";
       tip.style.top = (below ? e.pageY + 16 : e.pageY - tip.offsetHeight - 12) + "px";
     });
     el.addEventListener("mouseleave", () => {
@@ -235,23 +238,27 @@ order.forEach((place, i) => {
   });
 });
 
-// hover card: one line per balloon part
+// hover card: one line per balloon part, then rent by size
 function story(c) {
   const na = "not available";
   const steady = c.swing < 1 ? "steady" : c.swing < 3 ? "a bit wobbly" : "wobbly";
   const lines = [
     ["⬆", `2-bed rent rose <b>${pct(c.change)}</b>` + (canada.change !== null ? ` (Canada ${pct(canada.change)})` : "")],
+    ["〰", c.swing === null ? "Stability: " + na
+      : `<b>${steady}</b>: last year it rose ${pct(c.change_prev)}, a change of <b>${c.swing.toFixed(1)} pts</b>`],
     ["🎨", c.rent === null ? "Average rent: " + na : `Average rent, all sizes: <b>${money(c.rent)}</b>/month`],
     ["🎈", c.vacancy === null ? "Vacancy: " + na : `<b>${c.vacancy.toFixed(1)}%</b> of apartments empty`
       + (canada.vacancy !== null ? ` (Canada ${canada.vacancy.toFixed(1)}%)` : "")],
     ["🎀", c.premium === null ? "New tenants: " + na
-      : c.premium > 0 ? `New tenants pay <b>${c.premium.toFixed(0)}%</b> more` : "New tenants pay about the same or less"],
-    ["〰", c.swing === null ? "Stability: " + na
-      : `<b>${steady}</b>: the rise changed by <b>${c.swing.toFixed(1)} pts</b> from the year before`],
+      : (c.premium > 0 ? `New tenants pay <b>${c.premium.toFixed(0)}%</b> more` : "New tenants pay about the same or less")
+        + (c.turnover !== null ? `; ${c.turnover.toFixed(0)}% of homes got a new tenant` : "")],
   ];
+  const sizes = ["Studio", "1 bed", "2 bed", "3+ bed"]
+    .map((s, i) => `<td>${s}<br><b>${c.by_size[i] === null ? "–" : money(c.by_size[i])}</b></td>`).join("");
   return `<h3>${esc(c.name)} <span class="caps">${esc(c.province)}</span></h3>`
     + `<div class="caps">Oct ${DATA.year - 1} → Oct ${DATA.year}</div>`
-    + lines.map(([icon, text]) => `<div>${icon} ${text}</div>`).join("");
+    + lines.map(([icon, text]) => `<div>${icon} ${text}</div>`).join("")
+    + (c.by_size.some(v => v !== null) ? `<div class="caps" style="margin-top:8px">Average rent by size</div><table class="sizes"><tr>${sizes}</tr></table>` : "");
 }
 
 // ---- legend: labelled examples at the chart's real scale

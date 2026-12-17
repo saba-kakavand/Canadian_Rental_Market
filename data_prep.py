@@ -56,7 +56,9 @@ def build_tables(excel_bytes):
             df[name] = float("nan")
 
     for s in ["", "_prev"]:
-        df["rent_all" + s] = average_rent(df["new_tenant_total" + s], df["same_tenant_total" + s], df["turnover" + s])
+        for b in BEDROOMS:  # estimated average rent per size; "total" is all sizes
+            df[f"rent_est_{b}{s}"] = average_rent(df[f"new_tenant_{b}{s}"], df[f"same_tenant_{b}{s}"], df["turnover" + s])
+        df["rent_all" + s] = df["rent_est_total" + s]
         df["new_tenant_premium" + s] = (df["new_tenant_total" + s] / df["same_tenant_total" + s] - 1) * 100
 
     # stability: how much the 2-bed rent rise changed from the year before (in points)

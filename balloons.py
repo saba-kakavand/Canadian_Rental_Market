@@ -69,6 +69,10 @@ def city_rows(cities):
             "rent": number(c.rent_all),                              # colour
             "premium": number(c.new_tenant_premium),                 # band
             "swing": number(c.stability),                            # string and sway
+            # extra lines in the hover card
+            "change_prev": number(c.rent_change_prev),
+            "turnover": number(c.turnover),
+            "by_size": [number(c[f"rent_est_{b}"]) for b in ["studio", "1bed", "2bed", "3bed"]],
         })
     return rows
 
