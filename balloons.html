@@ -3,18 +3,19 @@
 <html>
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Source+Serif+4:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-  /* two fonts for the whole page, the same as the Streamlit theme */
+  /* two fonts for the whole page, the same as the Streamlit theme: Inter, and a typewriter-style mono for notes */
   :root { --cream: #f7f1e5; --navy: #1d2b4a; --muted: #8a7f6e; --line: #dccfb9;
-          --sans: Inter, sans-serif; --serif: 'Source Serif 4', serif; }
+          --sans: Inter, sans-serif; --mono: 'IBM Plex Mono', monospace; }
   body { margin: 0; background: var(--cream); color: var(--navy); font-family: var(--sans); }
-  .caps { font: 11px var(--sans); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+  .caps { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
   header { text-align: center; padding: 18px 0 4px; }
-  h1 { font: 700 34px var(--serif); margin: 0 0 8px; }
+  h1 { font: 700 34px var(--sans); margin: 0 0 8px; }
   .hint { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
   svg { display: block; width: 100%; height: auto; overflow: visible; }
   svg text { font-family: var(--sans); }
+  svg text.mono { font-family: var(--mono); }
   #chart text { paint-order: stroke; stroke: var(--cream); stroke-width: 3px; stroke-linejoin: round; }
   /* each balloon sets --sway (degrees) from its stability: steady cities barely move */
   .sway { transform-box: view-box; animation: sway 4s ease-in-out infinite alternate; }
@@ -25,11 +26,11 @@
   #chart.focus .city.on { opacity: 1; }
   .stats { display: flex; justify-content: center; gap: 70px; margin: 0 60px; padding-bottom: 4px; border-top: 1px solid var(--line); }
   .stats div { text-align: center; padding-top: 10px; }
-  .stats b { display: block; font: 700 30px var(--serif); }
+  .stats b { display: block; font: 700 30px var(--sans); }
   #tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .12s; width: 280px;
          background: #fffaf0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
          box-shadow: 0 8px 24px rgba(29,43,74,.16); font: 13px/1.55 var(--sans); }
-  #tip h3 { font: 700 19px var(--serif); margin: 0 0 2px; }
+  #tip h3 { font: 700 19px var(--sans); margin: 0 0 2px; }
   #tip .rows { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
   #tip .rows td { padding: 3px 0; border-bottom: 1px solid #efe6d6; color: var(--muted); }
   #tip .rows td:nth-child(2) { text-align: right; padding: 3px 10px; color: var(--navy); font-size: 14px; }
@@ -183,27 +184,27 @@ slots.concat(null).forEach((c, i) => {
   const x0 = xOf[group[0].name] - slotW / 2, x1 = xOf[group[group.length - 1].name] + slotW / 2;
   add(chart, "rect", {x: x0, y: STRIP_Y, width: x1 - x0, height: 24, rx: 4,
                       fill: DATA.provinces.indexOf(group[0].province) % 2 ? "#ebdfca" : "#f0e6d4"});
-  add(chart, "text", {x: (x0 + x1) / 2, y: STRIP_Y + 16, "text-anchor": "middle", "font-size": 11, fill: MUTED},
+  add(chart, "text", {x: (x0 + x1) / 2, y: STRIP_Y + 16, "text-anchor": "middle", "font-size": 11, fill: MUTED, class: "mono"},
       group[0].province);
 });
-add(chart, "text", {x: LEFT, y: STRIP_Y + 44, "font-size": 11, fill: MUTED}, "← WEST");
-add(chart, "text", {x: W - RIGHT, y: STRIP_Y + 44, "font-size": 11, fill: MUTED, "text-anchor": "end"}, "EAST →");
+add(chart, "text", {x: LEFT, y: STRIP_Y + 44, "font-size": 11, fill: MUTED, class: "mono"}, "← WEST");
+add(chart, "text", {x: W - RIGHT, y: STRIP_Y + 44, "font-size": 11, fill: MUTED, "text-anchor": "end", class: "mono"}, "EAST →");
 
 // % axis and Canada line
 const axisX = W - RIGHT + 22, tick = hi - lo <= 6 ? 1 : hi - lo <= 12 ? 2 : 5;
 for (let t = Math.ceil(lo / tick) * tick; t <= hi; t += tick) {
   add(chart, "line", {x1: LEFT, x2: axisX - 6, y1: yOf(t), y2: yOf(t), stroke: "#dccfb9",
                       "stroke-dasharray": t === 0 ? "none" : "1 5"});
-  add(chart, "text", {x: axisX, y: yOf(t) + 4, "font-size": 11, fill: MUTED}, t + "%");
+  add(chart, "text", {x: axisX, y: yOf(t) + 4, "font-size": 11, fill: MUTED, class: "mono"}, t + "%");
 }
 const midY = (yTop + yBottom) / 2;
-add(chart, "text", {x: axisX + 30, y: midY, "font-size": 11, fill: MUTED, "text-anchor": "middle",
+add(chart, "text", {x: axisX + 30, y: midY, "font-size": 11, fill: MUTED, "text-anchor": "middle", class: "mono",
                     transform: `rotate(90 ${axisX + 30} ${midY})`}, "2-BED RENT RISE IN ONE YEAR ↑");
 if (canada.change !== null) {
   const y = yOf(canada.change);
   add(chart, "line", {x1: LEFT, x2: axisX - 6, y1: y, y2: y, stroke: ORANGE, "stroke-dasharray": "6 5"});
-  add(chart, "text", {x: axisX - 10, y: y - 6, "font-size": 11, fill: ORANGE, "font-weight": 700,
-                      "text-anchor": "end"}, "CANADA " + pct(canada.change));
+  add(chart, "text", {x: axisX - 10, y: y - 6, "font-size": 11, fill: ORANGE, "font-weight": 600,
+                      "text-anchor": "end", class: "mono"}, "CANADA " + pct(canada.change));
 }
 
 // balloons and names
@@ -267,10 +268,10 @@ function story(c) {
 const LX = 120, mid = RENT_COLORS[1];
 add(chart, "line", {x1: 250, x2: 250, y1: 10, y2: 790, stroke: NAVY, "stroke-opacity": .5});
 function key(y, title, lines, examples = [], groundGap = 0, lift = 16) {
-  add(chart, "text", {x: LX, y, "text-anchor": "middle", "font-size": 11, "font-weight": 700,
-                      "letter-spacing": "1.5", fill: NAVY}, title);
+  add(chart, "text", {x: LX, y, "text-anchor": "middle", "font-size": 11, "font-weight": 600,
+                      "letter-spacing": "1", fill: NAVY, class: "mono"}, title);
   lines.forEach((t, i) => add(chart, "text", {x: LX, y: y + 15 + i * 13, "text-anchor": "middle",
-                                              "font-size": 10.5, fill: "#6f6555"}, t));
+                                              "font-size": 10.5, fill: "#6f6555", class: "mono"}, t));
   const G = y + 15 + lines.length * 13 + groundGap, gap = Math.min(52, 170 / Math.max(1, examples.length));
   examples.forEach((ex, i) => {
     const x = LX + (i - (examples.length - 1) / 2) * gap;
@@ -278,7 +279,7 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16) {
     if (ex.sway !== undefined) { holder.style.transformOrigin = `${x}px ${G}px`; holder.style.setProperty("--sway", ex.sway); }
     const r = ex.balloon.r || 10;
     drawBalloon(holder, {x, groundY: G, color: mid, r, y: G - lift - 1.15 * r, ...ex.balloon});
-    add(chart, "text", {x, y: G + 13, "text-anchor": "middle", "font-size": 10, fill: "#6f6555"}, ex.label);
+    add(chart, "text", {x, y: G + 13, "text-anchor": "middle", "font-size": 10, fill: "#6f6555", class: "mono"}, ex.label);
   });
   if (examples.length) add(chart, "line", {x1: LX - 85, x2: LX + 85, y1: G, y2: G, stroke: "#dccfb9"});
 }
