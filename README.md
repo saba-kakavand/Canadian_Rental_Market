@@ -106,7 +106,7 @@ pip install pytest
 pytest
 ```
 
-To check the app by hand, hover Montréal (orange name), check that the card matches its balloon, and turn on "Only the 6 big cities".
+To check the app by hand, hover Montréal, check that the card matches its balloon, and turn on "Only the 6 big cities" under Dig deeper.
 
 ## Data
 

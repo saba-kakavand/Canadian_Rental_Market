@@ -43,17 +43,16 @@ def read_files():
     return files
 
 
-def lollipop(d, column, unit, city, reference):
-    """One stick + dot per city, sorted; your city in orange, the big six in navy."""
+def lollipop(d, column, unit, reference):
+    """One stick + dot per city, sorted; the big six in navy."""
     d = d.dropna(subset=[column]).sort_values(column)
-    labels = [f"⭐ {c}" if c == city else c for c in d.centre]
+    labels = list(d.centre)
     fig = go.Figure([
         go.Scatter(x=[v for value in d[column] for v in (0, value, None)],
                    y=[v for label in labels for v in (label, label, None)],
                    mode="lines", line=dict(color=STICK, width=4), hoverinfo="skip"),
         go.Scatter(x=d[column], y=labels, mode="markers", hovertemplate="%{y}: %{x:,.1f}<extra></extra>",
-                   marker=dict(size=[20 if c == city else 13 for c in d.centre],
-                               color=[ORANGE if c == city else NAVY if c in BIG_CITIES else GREY for c in d.centre])),
+                   marker=dict(size=13, color=[NAVY if c in BIG_CITIES else GREY for c in d.centre])),
     ])
     if reference == reference:  # not NaN
         fig.add_vline(x=reference, line_dash="dash", annotation_text="Canada")
@@ -90,43 +89,32 @@ for year, content in read_files().items():
     for problem in looks_ok(years[year][0]):
         st.warning(f"⚠️ {year} file: {problem}. CMHC may have changed the layout.")
 
-# --- controls: one row above the poster (the latest year; older files only set the shared scales)
+# --- poster: the latest year (older files only keep the scales the same)
 year = max(years)
-col_city, col_big = st.columns([2, 3], vertical_alignment="bottom")
 cities, national = years[year]
-names = sorted(cities.centre)
-city = col_city.selectbox("Your city", names, index=names.index("Montréal") if "Montréal" in names else 0)
-only_big = col_big.toggle("Only the 6 big cities")
-
-
-def pick(table):
-    """The rows to show: everyone, or the big six plus your city."""
-    return table[table.centre.isin(set(BIG_CITIES) | {city})] if only_big else table
-
-
-# --- poster
-st.iframe(balloon_html({y: (pick(c), n) for y, (c, n) in years.items()}, year, city), height="content")
+st.iframe(balloon_html(years, year), height="content")
 if unplaced_cities(cities):
     st.caption("📌 Not in the west-to-east list in balloons.py yet: " + ", ".join(unplaced_cities(cities)))
 
 # --- dig deeper
 st.subheader("🔍 Dig deeper")
+only_big = st.toggle("Only the 6 big cities")
+shown = cities[cities.centre.isin(BIG_CITIES)] if only_big else cities
 tab_rank, tab_beds, tab_data = st.tabs(["🍭 Rank the cities", "🛏️ By bedrooms", "🗂️ The data"])
 
 with tab_rank:
     label = st.radio("Compare", list(METRICS), horizontal=True)
     column, unit = METRICS[label]
-    st.plotly_chart(lollipop(pick(cities), column, unit, city, national[column]), width="stretch")
+    st.plotly_chart(lollipop(shown, column, unit, national[column]), width="stretch")
 
 with tab_beds:
     bedroom = st.radio("Bedrooms", BEDROOMS, index=2, horizontal=True, format_func=BEDROOM_LABELS.get)
     new, same = f"new_tenant_{bedroom}", f"same_tenant_{bedroom}"
-    d = pick(cities).dropna(subset=[new, same]).sort_values(new)
+    d = shown.dropna(subset=[new, same]).sort_values(new)
     if d.empty:
         st.info(f"No new vs. sitting tenant rents for {year}.")
     else:
-        labels = [f"⭐ {c}" if c == city else c for c in d.centre]
-        st.plotly_chart(dumbbell(labels, d[same].tolist(), d[new].tolist()), width="stretch")
+        st.plotly_chart(dumbbell(list(d.centre), d[same].tolist(), d[new].tolist()), width="stretch")
 
 with tab_data:
     st.dataframe(cities, hide_index=True)

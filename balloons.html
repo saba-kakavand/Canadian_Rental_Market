@@ -210,13 +210,13 @@ if (canada.change !== null) {
 const byName = Object.fromEntries(YEAR.cities.map(c => [c.name, c]));
 order.forEach((place, i) => {
   const x = xOf[place.name], c = byName[place.name];
-  const selected = place.name === DATA.selected, big = BIG_CITIES.includes(place.name);
-  const name = shortName(place.name), size = selected || big ? 11.5 : 10;
+  const big = BIG_CITIES.includes(place.name);
+  const name = shortName(place.name), size = big ? 11.5 : 10;
   const label = add(chart, "text", {
     x: x + 3.5, y: NAMES_Y, "text-anchor": "end", transform: `rotate(-90 ${x + 3.5} ${NAMES_Y})`,
     "font-size": name.length > 22 ? size * 22 / name.length : size,   // long names get a smaller font
-    "font-weight": selected || big ? 700 : 400, class: "city",
-    fill: selected ? ORANGE : big ? NAVY : MUTED}, name);
+    "font-weight": big ? 700 : 400, class: "city",
+    fill: big ? NAVY : MUTED}, name);
 
   const sway = add(chart, "g", {class: "sway city"});
   sway.style.transformOrigin = `${x}px ${GROUND}px`;

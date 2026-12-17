@@ -77,11 +77,10 @@ def city_rows(cities):
     return rows
 
 
-def balloon_html(years, year, selected_city):
+def balloon_html(years, year):
     """The poster page. All years go in so every year uses the same scales."""
     data = {
         "year": year,
-        "selected": selected_city,
         "provinces": PROVINCES,
         "years": {str(y): {"cities": city_rows(c),
                            "canada": {"change": number(n.rent_change), "rent": number(n.rent_all),
