@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from balloons import find_place, unplaced_cities
-from data_prep import average_rent, build_tables, looks_ok, previous_year, year_from_filename
+from data_prep import average_rent, build_tables, looks_ok, year_from_filename
 
 FILE = Path(__file__).parents[1] / "data" / "rmr-canada-2025-en.xlsx"
 needs_file = pytest.mark.skipif(not FILE.exists(), reason="CMHC 2025 file not in data/")
@@ -71,13 +71,6 @@ def test_rent_by_size(tables):
     sizes = [round(m[f"rent_est_{b}"]) for b in ["studio", "1bed", "2bed", "3bed"]]
     assert sizes == sorted(sizes) and sizes[0] == 988 and sizes[3] == 1611
     assert m.rent_all == m.rent_est_total
-
-
-@needs_file
-def test_previous_year(tables):
-    m = city(previous_year(*tables)[0], "Montréal")
-    assert (m.rent_2bed, m.rent_change, m.vacancy) == (1176, 6.3, 2.1)
-    assert m.rent_change_prev != m.rent_change_prev  # not in the file, so a gap
 
 
 @needs_file

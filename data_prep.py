@@ -69,21 +69,6 @@ def build_tables(excel_bytes):
     return cities, national
 
 
-def previous_year(cities, national):
-    """Last year's tables from this year's `_prev` columns (no 2-year-old change, so no stability)."""
-    def shift(table):
-        out = table.copy()
-        names = out.columns if isinstance(out, pd.DataFrame) else out.index
-        for name in names:
-            if name != "centre":
-                out[name] = float("nan")
-        for name in names:
-            if name.endswith("_prev"):
-                out[name.removesuffix("_prev")] = table[name]
-        return out
-    return shift(cities), shift(national)
-
-
 def year_from_filename(filename):
     """'rmr-canada-2025-en.xlsx' -> 2025 (None if there's no year)."""
     match = re.search(r"(20\d\d)", filename)

@@ -6,12 +6,6 @@ I got the idea from the house in *Up*: every city carries its rent around, and h
 
 ![Balloon poster, October 2025](docs/balloons.png)
 
-## How it started
-
-When I was checking the data I found myself lost in numbers. My first charts in the [notebook](notebooks/cmhc_analysis.ipynb) were the usual ones: a lollipop for ranking, a boxplot for distribution and a scatter plot for correlation. They answered questions, but they didn't give me a feeling for what is happening in the rent market. So I sketched a chart where each city is a balloon: colour for rent, size for vacancy, height for the rent rise and a wavy string for stability.
-
-![My first sketch](docs/sketch.png)
-
 ## Key findings
 
 October 2026, compared with 2025:
@@ -43,7 +37,7 @@ Hovering a balloon shows the exact numbers, last year's rise, how many homes got
 
 <img src="docs/hover.png" alt="Hover card for Montréal" width="520">
 
-Cities are ordered west to east. If CMHC hid a city's rent change, the city has no balloon and its name is grey.
+Cities are ordered west to east. If CMHC hid a city's rent change, the city is left out of that year (the note under the poster lists them).
 
 ## What I did
 
@@ -53,7 +47,7 @@ Cities are ordered west to east. If CMHC hid a city's rent change, the city has 
    `average rent = turnover × new-tenant rent + (1 − turnover) × sitting-tenant rent`
 
    I tested it on 2-bedrooms, where CMHC does publish the average: it's off by 0.7% for the typical city and 4.4% at worst. For rent *change* the same trick didn't work (it put Montréal at +15.6%, while CMHC's same-building change is +7.2%), so height and string use CMHC's official 2-bedroom change. I also tried a rise for each size by comparing the two yearly averages. For the same city, the sizes were often 8 points apart, and even the 2-bedroom number was about 2 points off CMHC's official one, so that's mostly noise. The 2-bedroom change is the only rise CMHC measures on the same apartments, which is why it's the only one I show. Everything else on the poster (colour, size, band) is for all sizes.
-3. Several years. The app loads every file in `data/` and reads the year from the file name. Each file also has last year's basic numbers, so a missing year is rebuilt from the next file. All years use the same scales, so you can compare them.
+3. Several years. The app loads every file in `data/` and reads the year from the file name. Each file also has last year's rent rise, which the string needs. All years use the same scales, so you can compare them.
 4. Poster (`balloons.py` + `balloons.html`). Python puts the cities in west-to-east order and passes the numbers as JSON to a small SVG page, which `st.iframe` shows in the app.
 5. Dig deeper (`app.py`). A lollipop ranking for any measure (including "wobble", to compare every city's stability), new vs. sitting tenant rent by bedroom type, and the cleaned table as a CSV download.
 
@@ -71,7 +65,7 @@ data/             CMHC files go here (not on GitHub)
 
 ## Run it
 
-The CMHC files are not in this repo. Download *Rental Market Survey, Canada* from CMHC (Rental Market Report data tables) and keep the year in the file name, e.g. `rmr-canada-2025-en.xlsx`. I use the 2025 and 2026 files, which give 2024 to 2026 (2024 comes from the 2025 file's "last year" columns, so it has no wobble). The app reads every file in `data/`, or asks you to upload them if the folder is empty.
+The CMHC files are not in this repo. Download *Rental Market Survey, Canada* from CMHC (Rental Market Report data tables) and keep the year in the file name, e.g. `rmr-canada-2025-en.xlsx`. I use the 2025 and 2026 files. The app reads every file in `data/`, or asks you to upload them if the folder is empty.
 
 ### Streamlit Community Cloud (no install)
 
@@ -115,3 +109,9 @@ To check the app by hand, hover Montréal (orange name) and compare with the num
 ## Data
 
 Canada Mortgage and Housing Corporation (CMHC), *Rental Market Survey, Canada*. All rights belong to CMHC. The data files are not included in this repo. Values CMHC hides appear as gaps, and its quality ratings (a to d) are not used.
+
+## How it started
+
+When I was checking the data I found myself lost in numbers. My first charts in the [notebook](notebooks/cmhc_analysis.ipynb) were the usual ones: a lollipop for ranking, a boxplot for distribution and a scatter plot for correlation. They answered questions, but they didn't give me a feeling for what is happening in the rent market. So I sketched a chart where each city is a balloon: colour for rent, size for vacancy, height for the rent rise and a wavy string for stability.
+
+![My first sketch](docs/sketch.png)

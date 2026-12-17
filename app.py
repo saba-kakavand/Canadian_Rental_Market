@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from balloons import balloon_html, unplaced_cities
-from data_prep import BEDROOM_LABELS, BEDROOMS, build_tables, looks_ok, previous_year, year_from_filename
+from data_prep import BEDROOM_LABELS, BEDROOMS, build_tables, looks_ok, year_from_filename
 
 st.set_page_config(page_title="Canada's Rent Balloons", page_icon="🎈", layout="wide")
 
@@ -89,14 +89,13 @@ for year, content in read_files().items():
     for problem in looks_ok(years[year][0]):
         st.warning(f"⚠️ {year} file: {problem}. CMHC may have changed the layout.")
 
-# a missing previous year is rebuilt from the next file's `_prev` columns
-partial = {year - 1 for year in years if year - 1 not in years}
-for year in partial:
-    years[year] = previous_year(*years[year + 1])
-
 # --- controls: one row above the poster
 col_year, col_city, col_big = st.columns([2, 2, 1], vertical_alignment="bottom")
-year = col_year.select_slider("Year (October survey)", sorted(years), value=max(set(years) - partial))
+if len(years) > 1:
+    year = col_year.select_slider("Year (October survey)", sorted(years), value=max(years))
+else:
+    year = max(years)
+    col_year.markdown(f"**October {year}**. Add another year's file to compare.")
 cities, national = years[year]
 names = sorted(cities.centre)
 city = col_city.selectbox("Your city", names, index=names.index("Montréal") if "Montréal" in names else 0)
@@ -109,9 +108,6 @@ def pick(table):
 
 
 # --- poster
-if year in partial:
-    st.info(f"ℹ️ {year} is rebuilt from the {year + 1} file, so there is no stability (string) data. "
-            f"Add the {year} file to the data folder to fill it in.")
 st.iframe(balloon_html({y: (pick(c), n) for y, (c, n) in years.items()}, year, city), height="content")
 if unplaced_cities(cities):
     st.caption("📌 Not in the west-to-east list in balloons.py yet: " + ", ".join(unplaced_cities(cities)))
