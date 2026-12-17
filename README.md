@@ -50,7 +50,19 @@ data/             CMHC files go here (not on GitHub)
 
 ## Run it
 
-Put the CMHC file(s) in `data/` with the year in the name, e.g. `data/rmr-canada-2025-en.xlsx`. Without them, the app asks you to upload them.
+The CMHC files are not in this repo. Download *Rental Market Survey, Canada* from CMHC (Rental Market Report data tables) and keep the year in the file name, e.g. `rmr-canada-2025-en.xlsx`. The app reads every file in `data/`, or asks you to upload them if the folder is empty.
+
+**Streamlit Community Cloud (no install)**
+1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub and click **Create app**.
+2. Repository `saba-kakavand/Canadian_Rental_Market`, branch `main`, main file `app.py`. Under **Advanced settings**, pick Python 3.12.
+3. Click **Deploy**, then drop the CMHC file(s) into the upload box.
+4. After a new commit, use **Manage app → ⋮ → Reboot app** if the change doesn't show up.
+
+**GitHub Codespaces**
+On the repo page, click **Code → Codespaces → Create codespace on main**. The `.devcontainer` installs the requirements and starts the app, which opens in a preview tab.
+
+**On my computer**
+Put the file(s) in `data/`, then:
 
 ```bash
 pip install -r requirements.txt
@@ -59,6 +71,8 @@ pip install -r requirements.txt
 ```bash
 streamlit run app.py
 ```
+
+The app opens at http://localhost:8501.
 
 ## Test it
 
