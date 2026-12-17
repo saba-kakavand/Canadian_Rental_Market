@@ -3,15 +3,18 @@
 <html>
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Source+Serif+4:wght@400;700&display=swap">
 <style>
-  :root { --cream: #f7f1e5; --navy: #1d2b4a; --muted: #8a7f6e; --line: #dccfb9; }
-  body { margin: 0; background: var(--cream); color: var(--navy); font-family: Georgia, serif; }
-  .caps { font: 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+  /* two fonts for the whole page, the same as the Streamlit theme */
+  :root { --cream: #f7f1e5; --navy: #1d2b4a; --muted: #8a7f6e; --line: #dccfb9;
+          --sans: Inter, sans-serif; --serif: 'Source Serif 4', serif; }
+  body { margin: 0; background: var(--cream); color: var(--navy); font-family: var(--sans); }
+  .caps { font: 11px var(--sans); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
   header { text-align: center; padding: 18px 0 4px; }
-  h1 { font-size: 46px; margin: 0 0 8px; }
-  .hint { font-style: italic; color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+  h1 { font: 700 34px var(--serif); margin: 0 0 8px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
   svg { display: block; width: 100%; height: auto; overflow: visible; }
-  svg text { font-family: system-ui, sans-serif; }
+  svg text { font-family: var(--sans); }
   #chart text { paint-order: stroke; stroke: var(--cream); stroke-width: 3px; stroke-linejoin: round; }
   /* each balloon sets --sway (degrees) from its stability: steady cities barely move */
   .sway { transform-box: view-box; animation: sway 4s ease-in-out infinite alternate; }
@@ -20,15 +23,13 @@
   .city { cursor: pointer; transition: opacity .2s; }
   #chart.focus .city { opacity: .15; }
   #chart.focus .city.on { opacity: 1; }
-  .stats { display: flex; justify-content: center; gap: 70px; margin: 0 60px; border-top: 1px solid var(--line); }
-  .stats div { text-align: center; padding-top: 14px; }
-  .stats b { display: block; font-size: 30px; }
-  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
-  .note { text-align: center; font-style: italic; color: var(--muted); font-size: 13px; }
+  .stats { display: flex; justify-content: center; gap: 70px; margin: 0 60px; padding-bottom: 4px; border-top: 1px solid var(--line); }
+  .stats div { text-align: center; padding-top: 10px; }
+  .stats b { display: block; font: 700 30px var(--serif); }
   #tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .12s; width: 280px;
          background: #fffaf0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
-         box-shadow: 0 8px 24px rgba(29,43,74,.16); font: 13px/1.55 system-ui, sans-serif; }
-  #tip h3 { font: 700 19px Georgia, serif; margin: 0 0 2px; }
+         box-shadow: 0 8px 24px rgba(29,43,74,.16); font: 13px/1.55 var(--sans); }
+  #tip h3 { font: 700 19px var(--serif); margin: 0 0 2px; }
   #tip .rows { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
   #tip .rows td { padding: 3px 0; border-bottom: 1px solid #efe6d6; color: var(--muted); }
   #tip .rows td:nth-child(2) { text-align: right; padding: 3px 10px; color: var(--navy); font-size: 14px; }
@@ -40,14 +41,12 @@
 </head>
 <body>
 <header>
-  <h1>Canada's Rent Balloons</h1>
+  <h1>A data story of Canada's rental market</h1>
   <div class="caps" id="subtitle"></div>
-  <p class="hint">Like the house in <i>Up</i>, every city carries its rent. The more unsteady the rent rise, the more its balloon wobbles.<br>
-  One balloon per city, from west to east. Hover a balloon or a name to read its story.</p>
+  <p class="hint">One balloon per city, from west to east. Hover a balloon or a name to read its story.</p>
 </header>
 <svg id="chart" viewBox="0 0 1440 800"></svg>
 <div class="stats" id="stats"></div>
-<p class="note" id="note"></p>
 <div id="tip"></div>
 
 <script>
@@ -271,7 +270,7 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16) {
   add(chart, "text", {x: LX, y, "text-anchor": "middle", "font-size": 11, "font-weight": 700,
                       "letter-spacing": "1.5", fill: NAVY}, title);
   lines.forEach((t, i) => add(chart, "text", {x: LX, y: y + 15 + i * 13, "text-anchor": "middle",
-                                              "font-size": 10.5, fill: "#6f6555", class: "mono"}, t));
+                                              "font-size": 10.5, fill: "#6f6555"}, t));
   const G = y + 15 + lines.length * 13 + groundGap, gap = Math.min(52, 170 / Math.max(1, examples.length));
   examples.forEach((ex, i) => {
     const x = LX + (i - (examples.length - 1) / 2) * gap;
@@ -334,18 +333,13 @@ stories.forEach(st => {
                                                  "font-size": t.length > 22 ? 11.5 * 22 / t.length : 11.5, fill: NAVY}, t));
 });
 
-// ---- title, Canada numbers, note
-const yearList = Object.keys(DATA.years).sort();
-document.getElementById("subtitle").textContent = `October ${DATA.year} · ${order.length} cities · CMHC Rental Market Survey`
-  + (yearList.length > 1 ? ` · same scales for ${yearList[0]}–${yearList[yearList.length - 1]}` : "");
+// ---- subtitle and Canada numbers
+document.getElementById("subtitle").textContent = `October ${DATA.year} · ${order.length} cities · CMHC Rental Market Survey`;
 const show = (v, f) => v === null ? "–" : f(v);
 document.getElementById("stats").innerHTML = [
   [show(canada.rent, money), "Avg rent, all sizes, Canada"], [show(canada.change, pct), "2-bed rent rise, Canada"],
   [show(canada.vacancy, v => v.toFixed(1) + "%"), "Vacancy, Canada"], [order.length, "Cities"],
 ].map(([v, label]) => `<div><b>${v}</b><span class="caps">${label}</span></div>`).join("");
-const floated = YEAR.cities.filter(c => c.change === null).map(c => esc(shortName(c.name)));
-if (floated.length) document.getElementById("note").innerHTML =
-  `🎈 ${floated.length} ${floated.length > 1 ? "cities" : "city"} floated away (CMHC hid the rent change): ${floated.join(", ")}.`;
 </script>
 </body>
 </html>

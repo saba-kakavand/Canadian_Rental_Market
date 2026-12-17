@@ -1,4 +1,4 @@
-"""Canada's Rent Balloons: Streamlit dashboard. Run with `streamlit run app.py`."""
+"""A data story of Canada's rental market: Streamlit dashboard. Run with `streamlit run app.py`."""
 
 from pathlib import Path
 
@@ -8,7 +8,7 @@ import streamlit as st
 from balloons import balloon_html, unplaced_cities
 from data_prep import BEDROOM_LABELS, BEDROOMS, build_tables, looks_ok, year_from_filename
 
-st.set_page_config(page_title="Canada's Rent Balloons", page_icon="🎈", layout="wide")
+st.set_page_config(page_title="Canada's rental market", page_icon="🎈", layout="wide")
 
 DATA_DIR = Path(__file__).parent / "data"
 BIG_CITIES = ["Montréal", "Toronto", "Vancouver", "Calgary", "Edmonton", "Ottawa-Gatineau (Ont. part)"]
@@ -33,7 +33,7 @@ def read_files():
     """{year: file content} from data/*.xlsx, or from uploads if the folder is empty."""
     files = {year_from_filename(p.name): p.read_bytes() for p in DATA_DIR.glob("*.xlsx")}
     if not files:
-        st.title("🎈 Canada's Rent Balloons")
+        st.title("A data story of Canada's rental market")
         uploads = st.file_uploader("Drop CMHC Rental Market Survey files (.xlsx, year in the file name)",
                                    type="xlsx", accept_multiple_files=True)
         files = {year_from_filename(f.name): f.getvalue() for f in uploads}
@@ -75,8 +75,9 @@ def dumbbell(labels, sitting, new):
 
 
 def style(fig, unit, rows):
-    fig.update_layout(height=max(300, 24 * rows + 100), margin=dict(l=10, r=10, t=40, b=10),
+    fig.update_layout(height=max(300, 24 * rows + 100), margin=dict(l=10, r=10, t=24, b=10), font_family="Inter",
                       plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+    fig.update_yaxes(range=[-0.7, rows - 0.3])  # no empty space above the first city
     fig.update_xaxes(gridcolor="#eee8dd", tickprefix="$" if unit == "$" else "",
                      ticksuffix={"%": "%", "pts": " pts"}.get(unit, ""))
     return fig
@@ -89,13 +90,9 @@ for year, content in read_files().items():
     for problem in looks_ok(years[year][0]):
         st.warning(f"⚠️ {year} file: {problem}. CMHC may have changed the layout.")
 
-# --- controls: one row above the poster
-col_year, col_city, col_big = st.columns([2, 2, 1], vertical_alignment="bottom")
-if len(years) > 1:
-    year = col_year.select_slider("Year (October survey)", sorted(years), value=max(years))
-else:
-    year = max(years)
-    col_year.markdown(f"**October {year}**. Add another year's file to compare.")
+# --- controls: one row above the poster (the latest year; older files only set the shared scales)
+year = max(years)
+col_city, col_big = st.columns([2, 3], vertical_alignment="bottom")
 cities, national = years[year]
 names = sorted(cities.centre)
 city = col_city.selectbox("Your city", names, index=names.index("Montréal") if "Montréal" in names else 0)
@@ -113,7 +110,7 @@ if unplaced_cities(cities):
     st.caption("📌 Not in the west-to-east list in balloons.py yet: " + ", ".join(unplaced_cities(cities)))
 
 # --- dig deeper
-st.header("🔍 Dig deeper")
+st.subheader("🔍 Dig deeper")
 tab_rank, tab_beds, tab_data = st.tabs(["🍭 Rank the cities", "🛏️ By bedrooms", "🗂️ The data"])
 
 with tab_rank:

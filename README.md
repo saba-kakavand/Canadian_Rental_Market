@@ -1,4 +1,4 @@
-# Canada's Rent Balloons
+# A data story of Canada's rental market
 
 A Streamlit dashboard of CMHC's *Rental Market Survey* for 43 Canadian cities. Each city is a balloon that shows five numbers, and hovering it shows that city's story.
 
@@ -31,13 +31,13 @@ October 2025:
 | Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (all sizes) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
 | String and sway | stability: change in the 2-bedroom rent increase vs. the year before | 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend. A dashed string means there's no data for last year's rise, so there's nothing to compare |
 
-The legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data, so they change with the year. All years share the same scales, so when a later year has a city with more empty homes (Kelowna, 8.1% in 2026), every balloon gets a little smaller.
+The legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data.
 
 Hovering a balloon shows the exact numbers, last year's rise, how many homes got a new tenant, and the average rent for each apartment size:
 
 <img src="docs/hover.png" alt="Hover card for Montréal" width="520">
 
-Cities are ordered west to east. If CMHC hid a city's rent change, the city is left out of that year (the note under the poster lists them).
+Cities are ordered west to east. If CMHC hid a city's rent change, the city is left out of that year.
 
 ## What I did
 
@@ -47,7 +47,7 @@ Cities are ordered west to east. If CMHC hid a city's rent change, the city is l
    `average rent = turnover × new-tenant rent + (1 − turnover) × sitting-tenant rent`
 
    I tested it on 2-bedrooms, where CMHC does publish the average: it's off by 0.7% for the typical city and 4.4% at worst. For rent *change* the same trick didn't work (it put Montréal at +15.6%, while CMHC's same-building change is +7.2%), so height and string use CMHC's official 2-bedroom change. I also tried a rise for each size by comparing the two yearly averages. For the same city, the sizes were often 8 points apart, and even the 2-bedroom number was about 2 points off CMHC's official one, so that's mostly noise. The 2-bedroom change is the only rise CMHC measures on the same apartments, which is why it's the only one I show. Everything else on the poster (colour, size, band) is for all sizes.
-3. Several years. The app loads every file in `data/` and reads the year from the file name. Each file also has last year's rent rise, which the string needs. All years use the same scales, so you can compare them.
+3. Years. The app loads every file in `data/`, reads the year from the file name and shows the latest one. Each file also has last year's rent rise, which the string needs. The scales come from all the files, so the balloons stay comparable when a new year is added.
 4. Poster (`balloons.py` + `balloons.html`). Python puts the cities in west-to-east order and passes the numbers as JSON to a small SVG page, which `st.iframe` shows in the app.
 5. Dig deeper (`app.py`). A lollipop ranking for any measure (including "wobble", to compare every city's stability), new vs. sitting tenant rent by bedroom type, and the cleaned table as a CSV download.
 
@@ -104,7 +104,7 @@ pip install pytest
 pytest
 ```
 
-To check the app by hand, hover Montréal (orange name) and compare with the numbers above, move the year slider, and turn on "Only the 6 big cities".
+To check the app by hand, hover Montréal (orange name), check that the card matches its balloon, and turn on "Only the 6 big cities".
 
 ## Data
 
