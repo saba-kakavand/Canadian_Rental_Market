@@ -4,7 +4,9 @@ A Streamlit dashboard of CMHC's *Rental Market Survey* for 43 Canadian cities. E
 
 I got the idea from the house in *Up*: every city carries its rent around, and how steady that rent is decides whether people can stay put. My neighbours moved because of rent increases, so in cities where the rent rise jumps around from year to year, the balloon wobbles.
 
-![Balloon poster, October 2025](docs/balloons.png)
+**Live app: [canadianrentalmarket.streamlit.app](https://canadianrentalmarket.streamlit.app/)**
+
+![Balloon poster, October 2026](docs/balloons.png)
 
 ## Key findings
 
