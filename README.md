@@ -39,7 +39,7 @@ Cities are ordered west to east. Cities whose rent change CMHC hid have no ballo
 ## Files
 
 ```
-app.py            Streamlit app: loads the years, sidebar, poster, tabs
+app.py            Streamlit app: loads the years, controls, poster, tabs
 data_prep.py      cleans one CMHC file into a table per city
 balloons.py       city positions (west to east) and data for the poster
 balloons.html     draws the poster (SVG + JavaScript)
@@ -72,7 +72,7 @@ pip install pytest
 pytest
 ```
 
-In the app, a quick manual check: hover Montréal (orange name) and compare with the table above, move the year slider, and turn on "Only the 6 big cities".
+In the app, a quick manual check: hover Montréal (orange name) and compare with the numbers above, move the year slider, and turn on "Only the 6 big cities".
 
 ## Data
 

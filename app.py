@@ -1,6 +1,5 @@
 """Canada's Rent Balloons: Streamlit dashboard. Run with `streamlit run app.py`."""
 
-import random
 from pathlib import Path
 
 import plotly.graph_objects as go
@@ -95,17 +94,13 @@ partial = {year - 1 for year in years if year - 1 not in years}
 for year in partial:
     years[year] = previous_year(*years[year + 1])
 
-# --- sidebar
-with st.sidebar:
-    year = st.select_slider("📅 Year (October survey)", sorted(years), value=max(set(years) - partial))
-    cities, national = years[year]
-    names = sorted(cities.centre)
-    if st.session_state.get("city") not in names:
-        st.session_state.city = "Montréal" if "Montréal" in names else names[0]
-    city = st.selectbox("📍 Your city", names, key="city")
-    st.button("🎲 Surprise me!", width="stretch",
-              on_click=lambda: st.session_state.update(city=random.choice(names)))
-    only_big = st.toggle("Only the 6 big cities")
+# --- controls: one row above the poster
+col_year, col_city, col_big = st.columns([2, 2, 1], vertical_alignment="bottom")
+year = col_year.select_slider("Year (October survey)", sorted(years), value=max(set(years) - partial))
+cities, national = years[year]
+names = sorted(cities.centre)
+city = col_city.selectbox("Your city", names, index=names.index("Montréal") if "Montréal" in names else 0)
+only_big = col_big.toggle("Only the 6 big cities")
 
 
 def pick(table):
