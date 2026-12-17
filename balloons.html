@@ -292,9 +292,9 @@ key(392, "COLOUR", ["average rent, all sizes,", `in $${step.toLocaleString("en-C
                                            balloon: {color: binColor(i), r: 9}})), 34);
 key(505, "BAND", ["each line = new tenants", `pay ${BAND_STEP}% more than`, "people who stayed"],
     [10, 20, 30].map(p => ({label: p + "%", balloon: {r: 14, bandLines: bandOf(p)}})), 52);
-key(648, "STRING & SWAY", ["change in the rent rise", "vs. last year (5% → 7% = 2 pts).", "dashed = last year is hidden"],
+key(648, "STRING & SWAY", ["change in the rent rise", "vs. last year (5% → 7% = 2 pts).", "dashed = no data for last year"],
     [0, 2, 4].map(p => ({label: p ? p + " pts" : "0", sway: swayOf(p), balloon: {r: 9, wobble: wobbleOf(p)}}))
-      .concat({label: "hidden", balloon: {r: 9, noSwing: true}}), 74, 44);
+      .concat({label: "no data", balloon: {r: 9, noSwing: true}}), 74, 44);
 
 // ---- callouts: the clearest stories of the year, in boxes above the balloons
 const shown = YEAR.cities.filter(c => c.change !== null && xOf[c.name] !== undefined), used = new Set();
