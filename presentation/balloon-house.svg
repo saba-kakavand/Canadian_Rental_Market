@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 540" width="400" height="540">
+  <!-- strings: from each balloon knot down to the roof peak -->
+  <g fill="none" stroke="#F7F1E5" stroke-width="2.2" stroke-linecap="round" opacity="0.8">
+    <path d="M128 222 C 140 270, 170 300, 200 352"/>
+    <path d="M282 196 C 270 250, 225 300, 200 352"/>
+    <path d="M205 292 C 198 315, 206 330, 200 352"/>
+  </g>
+  <!-- balloon: body, knot, shine -->
+  <g>
+    <ellipse cx="128" cy="140" rx="66" ry="76" fill="#C8553D"/>
+    <path d="M120 222 L136 222 L128 211 Z" fill="#C8553D"/>
+    <ellipse cx="100" cy="108" rx="13" ry="22" fill="#FFFFFF" opacity="0.28" transform="rotate(-25 100 108)"/>
+  </g>
+  <g>
+    <ellipse cx="282" cy="124" rx="56" ry="66" fill="#E9A23B"/>
+    <path d="M275 196 L289 196 L282 186 Z" fill="#E9A23B"/>
+    <ellipse cx="259" cy="97" rx="11" ry="19" fill="#FFFFFF" opacity="0.3" transform="rotate(-25 259 97)"/>
+  </g>
+  <g>
+    <ellipse cx="205" cy="245" rx="40" ry="46" fill="#6A9FB5"/>
+    <path d="M199 297 L211 297 L205 288 Z" fill="#6A9FB5"/>
+    <ellipse cx="189" cy="227" rx="8" ry="14" fill="#FFFFFF" opacity="0.3" transform="rotate(-25 189 227)"/>
+  </g>
+  <!-- house -->
+  <rect x="236" y="362" width="18" height="34" rx="2" fill="#F7F1E5"/>
+  <path d="M200 352 L292 418 L108 418 Z" fill="#F7F1E5" stroke="#F7F1E5" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M200 362 L278 418 L122 418 Z" fill="#C8553D"/>
+  <rect x="128" y="414" width="144" height="98" rx="4" fill="#F7F1E5"/>
+  <rect x="150" y="436" width="32" height="30" rx="3" fill="#1D2B4A"/>
+  <path d="M166 436 V466 M150 451 H182" stroke="#F7F1E5" stroke-width="3"/>
+  <rect x="210" y="444" width="38" height="68" rx="3" fill="#1D2B4A"/>
+  <circle cx="240" cy="480" r="3" fill="#E9A23B"/>
+</svg>
