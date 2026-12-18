@@ -2,7 +2,7 @@
 
 A Streamlit dashboard of CMHC's *Rental Market Survey* for 43 Canadian cities. Each city is a balloon that shows five numbers, and hovering it shows that city's story.
 
-I got the idea from the house in *Up*: every city carries its rent around, and how steady that rent is decides whether people can stay put. My neighbours moved because of rent increases, so in cities where the rent rise jumps around from year to year, the balloon wobbles.
+I got the idea from the house in *Up*: every city carries its rent around, and how steady that rent is decides whether people can stay put. My neighbours moved because of rent increases, so in cities where the rent rise jumps around from year to year, the balloon wobbles: its string gets wavier and it sways more.
 
 **Live app: [canadianrentalmarket.streamlit.app](https://canadianrentalmarket.streamlit.app/)**
 
@@ -14,7 +14,7 @@ October 2026, compared with 2025:
 - Rent rises slowed down almost everywhere. Canada went from +5.0% to +2.6%, and vacancy rose from 3.1% to 4.3%.
 - Calgary is the only city where 2-bedroom rent went down (-1.6%), and it has the most empty homes (6.6%).
 - Thunder Bay had the biggest rise (+8.8%).
-- Saguenay and Sherbrooke were the most wobbly: their rise dropped from about +10% to under +4%.
+- Saguenay and Sherbrooke were the most wobbly: their rise dropped from about +10% to under +4%, so their balloons sway the most.
 
 October 2025:
 
@@ -31,7 +31,7 @@ October 2025:
 | Size | vacancy rate (all sizes) | dashed outline = Canada's vacancy; bigger than the outline = more empty homes than Canada |
 | Colour | average rent, all sizes (estimated, see below) | $200 or $250 steps, matched to the swatches in the legend |
 | Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (all sizes) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
-| String and sway | stability: change in the 2-bedroom rent increase vs. the year before | 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend. A dashed string means there's no data for last year's rise, so there's nothing to compare |
+| String and sway | stability: change in the 2-bedroom rent increase vs. the year before | the bigger the change, the wavier the string and the more the balloon sways: 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend. A dashed string means there's no data for last year's rise, so there's nothing to compare |
 
 The legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data.
 
