@@ -6,17 +6,17 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
   /* two fonts for the whole page, the same as the Streamlit theme: Inter, and a typewriter-style mono for notes */
-  :root { --cream: #f7f1e5; --navy: #1d2b4a; --muted: #8a7f6e; --line: #dccfb9;
+  :root { --sky: #d6e9f6; --navy: #1d2b4a; --muted: #56697f; --line: #b3cde2;
           --sans: Inter, sans-serif; --mono: 'IBM Plex Mono', monospace; }
-  body { margin: 0; background: var(--cream); color: var(--navy); font-family: var(--sans); }
+  body { margin: 0; position: relative; background: var(--sky); color: var(--navy); font-family: var(--sans); }
   .caps { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
-  header { text-align: center; padding: 18px 0 4px; }
-  h1 { font: 700 34px var(--sans); margin: 0 0 8px; }
+  header { text-align: center; padding: 10px 0 4px; }
+  h1 { font: 700 34px var(--sans); margin: 0 0 3px; }
   .hint { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
   svg { display: block; width: 100%; height: auto; overflow: visible; }
   svg text { font-family: var(--sans); }
   svg text.mono { font-family: var(--mono); }
-  #chart text { paint-order: stroke; stroke: var(--cream); stroke-width: 3px; stroke-linejoin: round; }
+  #chart text { paint-order: stroke; stroke: var(--sky); stroke-width: 3px; stroke-linejoin: round; }
   /* each balloon sets --sway (degrees) from its stability: steady cities barely move */
   .sway { transform-box: view-box; animation: sway 4s ease-in-out infinite alternate; }
   @keyframes sway { from { transform: rotate(calc(-1deg * var(--sway))); } to { transform: rotate(calc(1deg * var(--sway))); } }
@@ -28,14 +28,20 @@
   .stats div { text-align: center; padding-top: 10px; }
   .stats b { display: block; font: 700 30px var(--sans); }
   /* year bar: a time line with one stop per survey year */
-  .years { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 14px 0 0; }
-  .track { position: relative; display: flex; }
-  .track::before { content: ""; position: absolute; left: 10px; right: 10px; top: 50%; border-top: 1.5px solid var(--navy); opacity: .35; }
-  .track button, #play { position: relative; font: 600 13px var(--mono); color: var(--navy); background: var(--cream);
-         border: 1.5px solid transparent; border-radius: 999px; padding: 4px 12px; margin: 0 10px; cursor: pointer; }
-  .track button:hover { border-color: var(--line); }
-  .track button.on { background: var(--navy); color: var(--cream); }
-  #play { border-color: var(--navy); margin: 0; }
+  /* time line: drag the cursor (or click a year) and the balloons follow */
+  .years { position: relative; width: 760px; height: 46px; margin: 16px auto 0; cursor: pointer; touch-action: none; user-select: none; }
+  .years::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; border-top: 2px solid var(--navy); opacity: .3; }
+  .years span { position: absolute; top: 24px; transform: translateX(-50%); font: 600 13px var(--mono); color: var(--muted); }
+  .years span.on { color: var(--navy); }
+  .years span::before { content: ""; position: absolute; left: 50%; top: -15px; height: 8px; border-left: 2px solid var(--navy); opacity: .3; }
+  #knob { position: absolute; top: 4px; width: 18px; height: 18px; margin-left: -11px; border-radius: 50%;
+          background: var(--navy); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(29,43,74,.3); cursor: grab; }
+  #knob.snap { transition: left .25s ease-out; }
+  /* clouds behind everything */
+  #clouds { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  #clouds svg { position: absolute; fill: #fff; opacity: .7; animation: drift 40s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translateX(60px); } }
+  @media (prefers-reduced-motion: reduce) { #clouds svg { animation: none; } }
   /* intro: a house full of balloons; the rest of the poster stays hidden until it bursts */
   #poster, #stats, .years, .hint { transition: opacity .8s; }
   body.intro #poster, body.intro #stats, body.intro .years, body.intro .hint { opacity: 0; pointer-events: none; }
@@ -43,11 +49,11 @@
   .piece { transform-box: fill-box; transform-origin: center; transition: transform .7s ease-out, opacity .7s; }
   #boom { transform-box: fill-box; transform-origin: center; transition: transform .5s ease-out, opacity .9s ease-in .3s; }
   #tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .12s; width: 280px;
-         background: #fffaf0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+         background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
          box-shadow: 0 8px 24px rgba(29,43,74,.16); font: 13px/1.55 var(--sans); }
   #tip h3 { font: 700 19px var(--sans); margin: 0 0 2px; }
   #tip .rows { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
-  #tip .rows td { padding: 3px 0; border-bottom: 1px solid #efe6d6; color: var(--muted); }
+  #tip .rows td { padding: 3px 0; border-bottom: 1px solid #e3eef7; color: var(--muted); }
   #tip .rows td:nth-child(2) { text-align: right; padding: 3px 10px; color: var(--navy); font-size: 14px; }
   #tip .rows td:last-child { font-size: 11px; }
   #tip .sizes { width: 100%; border-collapse: collapse; margin-top: 4px; }
@@ -56,11 +62,12 @@
 </style>
 </head>
 <body class="intro">
+<div id="clouds"></div>
 <header>
   <h1>A data story of Canada's rental market</h1>
   <div class="caps" id="subtitle"></div>
-  <div class="years"><button id="play">▶ Play</button><div class="track" id="track"></div></div>
-  <p class="hint">One balloon per city, from west to east. Pick a year, then hover a balloon or a name to read its story.</p>
+  <div class="years" id="track"><div id="knob"></div></div>
+  <p class="hint">One balloon per city, from west to east. Drag the time line, then hover a balloon or a name to read its story.</p>
 </header>
 <svg id="chart" viewBox="0 0 1440 800"></svg>
 <div class="stats" id="stats"></div>
@@ -73,7 +80,7 @@ const DATA = __DATA__;
 const W = 1440, LEFT = 290, RIGHT = 80, TOP = 120, GROUND = 550;   // legend column on the left, callouts on top
 const RENT_COLORS = ["#f5d9b8", "#e2794f", "#8c2b3a"];   // cheap -> expensive
 const RENT_STEPS = [100, 200, 250, 500, 1000];            // colour step choices, in $
-const NAVY = "#1d2b4a", ORANGE = "#c8553d", MUTED = "#8a7f6e", GREY = "#d9d2c5";
+const NAVY = "#1d2b4a", ORANGE = "#c8553d", MUTED = "#56697f", GREY = "#c4d3df";
 const WOBBLE_PX_PER_POINT = 1.5, WOBBLE_MAX_POINTS = 8;   // string wave depth
 const BAND_STEP = 10;                                     // one band line per 10% new tenants pay extra
 const SWAY_DEG_PER_POINT = 0.5;                           // how far a balloon sways per point of instability
@@ -191,7 +198,7 @@ const poster = add(chart, "g", {id: "poster"});          // hidden during the in
 const base = add(poster, "g"), legend = add(poster, "g"), names = add(poster, "g"), extras = add(poster, "g");
 const balloons = add(chart, "g");                        // drawn on its own so the intro can fly them in
 const NAMES_Y = GROUND + 8, STRIP_Y = GROUND + 158;
-add(base, "line", {x1: LEFT, x2: W - RIGHT, y1: GROUND, y2: GROUND, stroke: "#cbbda4"});
+add(base, "line", {x1: LEFT, x2: W - RIGHT, y1: GROUND, y2: GROUND, stroke: "#9dbad1"});
 
 // province strip
 let start = 0;
@@ -202,7 +209,7 @@ slots.concat(null).forEach((c, i) => {
   if (!group.length) return;
   const x0 = xOf[group[0].name] - slotW / 2, x1 = xOf[group[group.length - 1].name] + slotW / 2;
   add(base, "rect", {x: x0, y: STRIP_Y, width: x1 - x0, height: 24, rx: 4,
-                     fill: DATA.provinces.indexOf(group[0].province) % 2 ? "#ebdfca" : "#f0e6d4"});
+                     fill: DATA.provinces.indexOf(group[0].province) % 2 ? "#c3dcee" : "#cde3f2"});
   add(base, "text", {x: (x0 + x1) / 2, y: STRIP_Y + 16, "text-anchor": "middle", "font-size": 11, fill: MUTED, class: "mono"},
       group[0].province);
 });
@@ -212,7 +219,7 @@ add(base, "text", {x: W - RIGHT, y: STRIP_Y + 44, "font-size": 11, fill: MUTED, 
 // % axis
 const axisX = W - RIGHT + 22, tick = hi - lo <= 6 ? 1 : hi - lo <= 12 ? 2 : 5;
 for (let t = Math.ceil(lo / tick) * tick; t <= hi; t += tick) {
-  add(base, "line", {x1: LEFT, x2: axisX - 6, y1: yOf(t), y2: yOf(t), stroke: "#dccfb9",
+  add(base, "line", {x1: LEFT, x2: axisX - 6, y1: yOf(t), y2: yOf(t), stroke: "#b8d1e5",
                      "stroke-dasharray": t === 0 ? "none" : "1 5"});
   add(base, "text", {x: axisX, y: yOf(t) + 4, "font-size": 11, fill: MUTED, class: "mono"}, t + "%");
 }
@@ -302,7 +309,7 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16) {
   add(legend, "text", {x: LX, y, "text-anchor": "middle", "font-size": 11, "font-weight": 600,
                        "letter-spacing": "1", fill: NAVY, class: "mono"}, title);
   lines.forEach((t, i) => add(legend, "text", {x: LX, y: y + 15 + i * 13, "text-anchor": "middle",
-                                               "font-size": 10.5, fill: "#6f6555", class: "mono"}, t));
+                                               "font-size": 10.5, fill: "#4b5e74", class: "mono"}, t));
   const G = y + 15 + lines.length * 13 + groundGap, gap = Math.min(52, 170 / Math.max(1, examples.length));
   examples.forEach((ex, i) => {
     const x = LX + (i - (examples.length - 1) / 2) * gap;
@@ -310,9 +317,9 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16) {
     if (ex.sway !== undefined) { holder.style.transformOrigin = `${x}px ${G}px`; holder.style.setProperty("--sway", ex.sway); }
     const r = ex.balloon.r || 10;
     drawBalloon(holder, {x, groundY: G, color: mid, r, y: G - lift - 1.15 * r, ...ex.balloon});
-    add(legend, "text", {x, y: G + 13, "text-anchor": "middle", "font-size": 10, fill: "#6f6555", class: "mono"}, ex.label);
+    add(legend, "text", {x, y: G + 13, "text-anchor": "middle", "font-size": 10, fill: "#4b5e74", class: "mono"}, ex.label);
   });
-  if (examples.length) add(legend, "line", {x1: LX - 85, x2: LX + 85, y1: G, y2: G, stroke: "#dccfb9"});
+  if (examples.length) add(legend, "line", {x1: LX - 85, x2: LX + 85, y1: G, y2: G, stroke: "#b8d1e5"});
 }
 function drawLegend() {
   const canada = yearData(year).canada, ringR = ringOf(year);
@@ -371,7 +378,7 @@ function drawExtras() {
     const bx = Math.max(st.x + 10, Math.min(cx, st.x + BOX_W - 10));
     add(extras, "path", {d: `M ${bx} ${BOX_Y + BOX_H} V ${BOX_Y + BOX_H + 10} L ${cx} ${BOX_Y + BOX_H + 22} V ${topY}`,
                          fill: "none", stroke: NAVY, "stroke-width": .8, "stroke-opacity": .6});
-    add(extras, "rect", {x: st.x, y: BOX_Y, width: BOX_W, height: BOX_H, fill: "#efe5f0", "fill-opacity": .55,
+    add(extras, "rect", {x: st.x, y: BOX_Y, width: BOX_W, height: BOX_H, fill: "#ffffff", "fill-opacity": .6,
                          stroke: NAVY, "stroke-width": .8});
     add(extras, "text", {x: st.x + BOX_W / 2, y: BOX_Y + 18, "text-anchor": "middle", "font-size": 12.5,
                          "font-weight": 700, fill: NAVY}, st.title);
@@ -381,13 +388,13 @@ function drawExtras() {
 
   const count = shown.length, show = (v, f) => v === null ? "–" : f(v);
   document.getElementById("subtitle").textContent =
-    `October ${year - 1} to October ${year} · ${count} cities · rents are for 2-bedroom apartments · CMHC`;
+    `${count} cities · rent for 2-bedroom apartments · CMHC`;
   document.getElementById("stats").innerHTML = [
     [show(canada.rent, money), "Avg rent, Canada"], [show(canada.change, pct), "Rent rise, Canada"],
     [show(canada.vacancy, v => v.toFixed(1) + "%"), "Vacancy, Canada"], [count, "Cities"],
   ].map(([v, label]) => `<div><b>${v}</b><span class="caps">${label}</span></div>`).join("");
   order.forEach(p => label[p.name].style.opacity = look(p.name, year) ? 1 : .3);
-  document.querySelectorAll("#track button").forEach(b => b.classList.toggle("on", +b.textContent === year));
+  document.querySelectorAll("#track span").forEach(b => b.classList.toggle("on", +b.textContent === year));
 }
 
 // ---- animation helper: call frame(t) with t going 0 -> 1, then done()
@@ -404,14 +411,15 @@ const between = (a, b, t) => a + (b - a) * t;
 function looksOf(y) { return Object.fromEntries(order.map(p => [p.name, look(p.name, y)])); }
 
 // ---- switching years: balloons float to their new height and size
-let busy = false;
+let busy = false, wanted = year;
 function setYear(next) {
+  wanted = next;
   if (busy || next === year) return;
   busy = true;
   const from = looksOf(year), to = looksOf(next);
   year = next;
   drawLegend(); drawExtras(); extras.replaceChildren(); // the callouts come back once the balloons arrive
-  animate(900, t => {
+  animate(600, t => {
     const e = ease(t), now = {};
     order.forEach(p => {
       const a = from[p.name], b = to[p.name];
@@ -420,37 +428,44 @@ function setYear(next) {
       now[p.name] = {...(e < .5 ? beginning : end), y: between(beginning.y, end.y, e), r: between(beginning.r, end.r, e)};
     });
     drawBalloons(now, true);
-  }, () => { drawBalloons(to, false); drawExtras(); busy = false; });
+  }, () => { drawBalloons(to, false); drawExtras(); busy = false; if (wanted !== year) setYear(wanted); });
 }
 
-const track = document.getElementById("track");
-YEARS.forEach(y => {                                   // one button per year
-  const b = document.createElement("button");
-  b.textContent = y; b.onclick = () => { stopPlay(); setYear(y); };
-  track.appendChild(b);
+const track = document.getElementById("track"), knob = document.getElementById("knob");
+const yearX = y => YEARS.length > 1 ? YEARS.indexOf(y) / (YEARS.length - 1) * 100 : 50;   // % along the line
+YEARS.forEach(y => {                                   // a tick and a label per year
+  const label = document.createElement("span");
+  label.textContent = y; label.style.left = yearX(y) + "%";
+  track.appendChild(label);
 });
-let playing = null;
-const playButton = document.getElementById("play");
-function stopPlay() { clearInterval(playing); playing = null; playButton.textContent = "▶ Play"; }
-playButton.onclick = () => {
-  if (playing) return stopPlay();
-  playButton.textContent = "❚❚ Pause";
-  if (year === YEARS[YEARS.length - 1]) setYear(YEARS[0]);
-  playing = setInterval(() => {
-    const i = YEARS.indexOf(year);
-    if (i === YEARS.length - 1) return stopPlay();
-    setYear(YEARS[i + 1]);
-  }, 1800);
-};
+function moveKnob(clientX) {                           // follow the pointer; switch to the nearest year
+  const box = track.getBoundingClientRect(), f = Math.max(0, Math.min(1, (clientX - box.left) / box.width));
+  knob.classList.remove("snap"); knob.style.left = f * 100 + "%";
+  setYear(YEARS[Math.round(f * (YEARS.length - 1))]);
+}
+function snapKnob() { knob.classList.add("snap"); knob.style.left = yearX(wanted) + "%"; }
+track.onpointerdown = e => { track.setPointerCapture(e.pointerId); moveKnob(e.clientX); };
+track.onpointermove = e => { if (track.hasPointerCapture(e.pointerId)) moveKnob(e.clientX); };
+track.onpointerup = snapKnob;
+snapKnob();
+
+// clouds: a few soft white puffs, each made of circles
+const CLOUDS = [[3, 1, 1.1], [77, 2, 1], [89, 15, .7]];  // x %, y %, size: kept off the chart
+CLOUDS.forEach(([x, y, k]) => {
+  document.getElementById("clouds").insertAdjacentHTML("beforeend",
+    `<svg viewBox="0 0 200 80" style="left:${x}%; top:${y}%; width:${200 * k}px">
+       <circle cx="60" cy="50" r="28"/><circle cx="95" cy="38" r="36"/><circle cx="135" cy="50" r="26"/>
+       <rect x="40" y="50" width="120" height="28" rx="14"/></svg>`);
+});
 
 // ---- intro: a house stuffed with balloons. Its walls bend; click it and it bursts, and the balloons fly to their cities.
 drawLegend(); drawExtras();
 function intro() {
   const targets = looksOf(year), list = order.filter(p => targets[p.name]);
-  const HX = W / 2, HW = 300, HB = GROUND, HT = GROUND - 200, roofTop = HT - 135;
+  const HX = W / 2, HW = 220, HB = 190, HT = HB - 150, roofTop = HT - 100;   // small, close to the title
   const x0 = HX - HW / 2, x1 = HX + HW / 2, midY = (HT + HB) / 2;
   const layer = add(chart, "g");
-  const ask = add(layer, "text", {x: HX, y: roofTop - 45, "text-anchor": "middle", "font-size": 13, fill: MUTED, class: "mono"},
+  const ask = add(layer, "text", {x: HX, y: HB + 34, "text-anchor": "middle", "font-size": 13, fill: MUTED, class: "mono"},
                   "CLICK THE HOUSE");
   const house = add(layer, "g", {id: "house"});
   add(house, "rect", {x: x0 - 40, y: roofTop - 20, width: HW + 80, height: HB - roofTop + 20, fill: "transparent"});  // click anywhere on it
@@ -463,7 +478,7 @@ function intro() {
                               (y - r > HT || Math.abs(x - HX) < (y - r - roofTop) * (HW / 2) / (HT - roofTop));
   const packed = {}, inner = add(house, "g");
   list.forEach(p => {
-    const r = Math.min(targets[p.name].r * 1.5, 30);    // bigger than in the chart, so the house looks stuffed
+    const r = Math.min(targets[p.name].r * 1.2, 23);    // big for the house, so it looks stuffed
     let best = null;
     for (let k = 0; k < 40; k++) {          // try spots, keep the one that overlaps the others least
       const x = x0 + rand() * HW, y = roofTop + rand() * (HB - roofTop);
@@ -477,7 +492,7 @@ function intro() {
                                               stroke: "rgba(29,43,74,.3)", style: "transition: opacity .5s"})};
   });
   const wall = add(house, "path", line), roof = add(house, "path", line);
-  add(house, "line", {x1: x0 - 70, x2: x1 + 70, y1: HB, y2: HB, stroke: NAVY, "stroke-width": 1.2, class: "piece"});
+  add(house, "line", {x1: x0 - 50, x2: x1 + 50, y1: HB, y2: HB, stroke: NAVY, "stroke-width": 1.2, class: "piece"});
   const marks = add(layer, "g", {opacity: 0});                // little motion marks beside the walls, like the sketch
   [-1, 1].forEach(side => [-22, 0, 22].forEach(dy =>
     add(marks, "line", {x1: HX + side * (HW / 2 + 40), x2: HX + side * (HW / 2 + 58), y1: midY + dy, y2: midY + dy - 6 * side,
@@ -505,7 +520,7 @@ function intro() {
     requestAnimationFrame(idle);
   });
 
-  const skip = add(layer, "text", {x: HX, y: GROUND + 40, "text-anchor": "middle", "font-size": 12, fill: MUTED,
+  const skip = add(layer, "text", {x: HX, y: HB + 58, "text-anchor": "middle", "font-size": 12, fill: MUTED,
                                    class: "mono", style: "cursor:pointer; text-decoration: underline"}, "skip the intro");
   function finish() { waiting = false; layer.remove(); document.body.classList.remove("intro"); drawBalloons(targets, false); }
   skip.onclick = finish;
@@ -519,7 +534,7 @@ function intro() {
       const boom = add(layer, "text", {id: "boom", x: HX, y: HT + 30, "text-anchor": "middle", "font-size": 64,
                                        "font-weight": 700, fill: ORANGE}, "BOOM");
       for (let i = 0; i < 14; i++) {                      // little burst lines
-        const a = i / 14 * 2 * Math.PI, r1 = 210, r2 = 255;
+        const a = i / 14 * 2 * Math.PI, r1 = 150, r2 = 185;
         add(layer, "line", {x1: HX + r1 * Math.cos(a), y1: HT + r1 * Math.sin(a) * .7, x2: HX + r2 * Math.cos(a),
                             y2: HT + r2 * Math.sin(a) * .7, stroke: NAVY, "stroke-width": 2.5, class: "piece"});
       }

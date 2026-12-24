@@ -12,7 +12,7 @@ st.set_page_config(page_title="Canada's rental market", page_icon="🎈", layout
 
 DATA_DIR = Path(__file__).parent / "data"
 BIG_CITIES = ["Montréal", "Toronto", "Vancouver", "Calgary", "Edmonton", "Ottawa-Gatineau (Ont. part)"]
-NAVY, ORANGE, GREY, STICK = "#1d2b4a", "#c8553d", "#c9c0b0", "#e4dccf"
+NAVY, ORANGE, GREY, STICK = "#1d2b4a", "#c8553d", "#93a9bd", "#bcd6ea"
 METRICS = {  # label: (column, unit)
     "Average rent, all sizes (estimated)": ("rent_all", "$"),
     "Average 2-bedroom rent": ("rent_2bed", "$"),
@@ -77,7 +77,7 @@ def style(fig, unit, rows):
     fig.update_layout(height=max(300, 24 * rows + 100), margin=dict(l=10, r=10, t=24, b=10), font_family="Inter",
                       plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
     fig.update_yaxes(range=[-0.7, rows - 0.3])  # no empty space above the first city
-    fig.update_xaxes(gridcolor="#eee8dd", tickprefix="$" if unit == "$" else "",
+    fig.update_xaxes(gridcolor="#c2d9ea", tickprefix="$" if unit == "$" else "",
                      ticksuffix={"%": "%", "pts": " pts"}.get(unit, ""))
     return fig
 
@@ -89,35 +89,44 @@ for year, content in read_files().items():
     for problem in looks_ok(years[year][0]):
         st.warning(f"⚠️ {year} file: {problem}. CMHC may have changed the layout.")
 
-# --- poster: opens on the latest year; its year bar switches between all of them
-st.iframe(balloon_html(years, max(years)), height="content")
-unplaced = sorted({name for c, _ in years.values() for name in unplaced_cities(c)})
-if unplaced:
-    st.caption("📌 Not in the west-to-east list in balloons.py yet: " + ", ".join(unplaced))
+def poster_page():
+    """The first page: only the poster (it opens on the latest year; its time line switches years)."""
+    st.html("<style>[data-testid='stMainBlockContainer'] { padding-top: 2.5rem; }</style>")  # title closer to the top
+    st.iframe(balloon_html(years, max(years)), height="content")
+    unplaced = sorted({name for c, _ in years.values() for name in unplaced_cities(c)})
+    if unplaced:
+        st.caption("📌 Not in the west-to-east list in balloons.py yet: " + ", ".join(unplaced))
 
-# --- dig deeper, for one year
-st.subheader("🔍 Dig deeper")
-year = st.segmented_control("Year", sorted(years), default=max(years)) or max(years)
-cities, national = years[year]
-only_big = st.toggle("Only the 6 big cities")
-shown = cities[cities.centre.isin(BIG_CITIES)] if only_big else cities
-tab_rank, tab_beds, tab_data = st.tabs(["🍭 Rank the cities", "🛏️ By bedrooms", "🗂️ The data"])
 
-with tab_rank:
-    available = [m for m, (col, _) in METRICS.items() if shown[col].notna().any()]  # older files have fewer measures
-    label = st.radio("Compare", available, horizontal=True)
-    column, unit = METRICS[label]
-    st.plotly_chart(lollipop(shown, column, unit, national[column]), width="stretch")
+def dig_page():
+    """Second page: rankings, bedrooms and the cleaned table, for one year."""
+    st.subheader("🔍 Dig deeper")
+    year = st.segmented_control("Year", sorted(years), default=max(years)) or max(years)
+    cities, national = years[year]
+    only_big = st.toggle("Only the 6 big cities")
+    shown = cities[cities.centre.isin(BIG_CITIES)] if only_big else cities
+    tab_rank, tab_beds, tab_data = st.tabs(["🍭 Rank the cities", "🛏️ By bedrooms", "🗂️ The data"])
 
-with tab_beds:
-    bedroom = st.radio("Bedrooms", BEDROOMS, index=2, horizontal=True, format_func=BEDROOM_LABELS.get)
-    new, same = f"new_tenant_{bedroom}", f"same_tenant_{bedroom}"
-    d = shown.dropna(subset=[new, same]).sort_values(new)
-    if d.empty:
-        st.info(f"No new vs. sitting tenant rents for {year}.")
-    else:
-        st.plotly_chart(dumbbell(list(d.centre), d[same].tolist(), d[new].tolist()), width="stretch")
+    with tab_rank:
+        available = [m for m, (col, _) in METRICS.items() if shown[col].notna().any()]  # older files have fewer measures
+        label = st.radio("Compare", available, horizontal=True)
+        column, unit = METRICS[label]
+        st.plotly_chart(lollipop(shown, column, unit, national[column]), width="stretch")
 
-with tab_data:
-    st.dataframe(cities, hide_index=True)
-    st.download_button("⬇️ Download CSV", cities.to_csv(index=False), f"rent_by_city_{year}.csv", "text/csv")
+    with tab_beds:
+        bedroom = st.radio("Bedrooms", BEDROOMS, index=2, horizontal=True, format_func=BEDROOM_LABELS.get)
+        new, same = f"new_tenant_{bedroom}", f"same_tenant_{bedroom}"
+        d = shown.dropna(subset=[new, same]).sort_values(new)
+        if d.empty:
+            st.info(f"No new vs. sitting tenant rents for {year}.")
+        else:
+            st.plotly_chart(dumbbell(list(d.centre), d[same].tolist(), d[new].tolist()), width="stretch")
+
+    with tab_data:
+        st.dataframe(cities, hide_index=True)
+        st.download_button("⬇️ Download CSV", cities.to_csv(index=False), f"rent_by_city_{year}.csv", "text/csv")
+
+
+# two pages in the top bar: the poster first, the details on their own page
+st.navigation([st.Page(poster_page, title="Balloons", icon="🎈", default=True),
+               st.Page(dig_page, title="Dig deeper", icon="🔍")], position="top").run()
