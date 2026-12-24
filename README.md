@@ -1,14 +1,21 @@
 # A data story of Canada's rental market
 
-A Streamlit dashboard of CMHC's *Rental Market Survey* for 43 Canadian cities. Each city is a balloon that shows five numbers, and hovering it shows that city's story.
+A Streamlit dashboard of CMHC's *Rental Market Survey* for 43 Canadian cities, from 2022 to 2026. Each city is a balloon that shows five numbers, and hovering it shows that city's story.
 
 I got the idea from the house in *Up*: every city carries its rent around, and how steady that rent is decides whether people can stay put. My neighbours moved because of rent increases, so in cities where the rent rise jumps around from year to year, the balloon wobbles: its string gets wavier and it sways more.
+
+The poster opens with a house packed with balloons. Click it and it bursts, and the balloons fly out to their cities. A year bar at the top switches between 2022 and 2026 (or press Play), and the balloons float to their new height.
 
 **Live app: [canadianrentalmarket.streamlit.app](https://canadianrentalmarket.streamlit.app/)**
 
 ![Balloon poster, October 2026](docs/balloons.png)
 
 ## Key findings
+
+2022 to 2026, Canada:
+- The 2-bedroom rent rise peaked in 2023 (+8.0%) and has slowed every year since: +5.2%, +5.0%, then +2.6% in 2026.
+- Vacancy went the other way: from 1.5% in 2023 to 4.3% in 2026, so the balloons grow year after year.
+- The average 2-bedroom rent still went from $1,302 in 2022 to $1,644 in 2026 (+26%).
 
 October 2026, compared with 2025:
 - Rent rises slowed down almost everywhere. Canada went from +5.0% to +2.6%, and vacancy rose from 3.1% to 4.3%.
@@ -29,8 +36,8 @@ October 2025:
 |---|---|---|
 | Height | 2-bedroom rent change in one year | % axis on the right, dashed line = Canada |
 | Size | vacancy rate (all sizes) | dashed outline = Canada's vacancy; bigger than the outline = more empty homes than Canada |
-| Colour | average rent, all sizes (estimated, see below) | $200 or $250 steps, matched to the swatches in the legend |
-| Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (all sizes) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
+| Colour | average 2-bedroom rent (CMHC) | $500 steps, matched to the swatches in the legend |
+| Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (2-bedrooms) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
 | String and sway | stability: change in the 2-bedroom rent increase vs. the year before | the bigger the change, the wavier the string and the more the balloon sways: 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend. A dashed string means there's no data for last year's rise, so there's nothing to compare |
 
 The legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data.
@@ -48,8 +55,8 @@ Cities are ordered west to east. If CMHC hid a city's rent change, the city is l
 
    `average rent = turnover × new-tenant rent + (1 − turnover) × sitting-tenant rent`
 
-   I tested it on 2-bedrooms, where CMHC does publish the average: it's off by 0.7% for the typical city and 4.4% at worst. For rent *change* the same trick didn't work (it put Montréal at +15.6%, while CMHC's same-building change is +7.2%), so height and string use CMHC's official 2-bedroom change. I also tried a rise for each size by comparing the two yearly averages. For the same city, the sizes were often 8 points apart, and even the 2-bedroom number was about 2 points off CMHC's official one, so that's mostly noise. The 2-bedroom change is the only rise CMHC measures on the same apartments, which is why it's the only one I show. Everything else on the poster (colour, size, band) is for all sizes.
-3. Years. The app loads every file in `data/`, reads the year from the file name and shows the latest one. Each file also has last year's rent rise, which the string needs. The scales come from all the files, so the balloons stay comparable when a new year is added.
+   I tested it on 2-bedrooms, where CMHC does publish the average: it's off by 0.7% for the typical city and 4.4% at worst. For rent *change* the same trick didn't work (it put Montréal at +15.6%, while CMHC's same-building change is +7.2%), so height and string use CMHC's official 2-bedroom change. I also tried a rise for each size by comparing the two yearly averages. For the same city, the sizes were often 8 points apart, and even the 2-bedroom number was about 2 points off CMHC's official one, so that's mostly noise. The 2-bedroom change is the only rise CMHC measures on the same apartments, which is why it's the only one I show. The files before 2025 only have new and sitting tenant rents for 2-bedrooms, so to keep every year comparable the colour and band use 2-bedrooms too. Only the size (vacancy) is for all apartments. The all-sizes estimate is still in the hover card and the Dig deeper tabs for 2024 to 2026.
+3. Years. The app loads every file in `data/` and reads the year from the file name. The poster opens on the latest year, and its year bar switches between all of them. Each file also has last year's rent rise, which the string needs. The scales come from all the files, so the balloons stay comparable between years. Table 6.0 changed shape in 2025 (from 2-bedrooms only to every size), and `build_tables` reads both layouts.
 4. Poster (`balloons.py` + `balloons.html`). Python puts the cities in west-to-east order and passes the numbers as JSON to a small SVG page, which `st.iframe` shows in the app.
 5. Dig deeper (`app.py`). A lollipop ranking for any measure (including "wobble", to compare every city's stability), new vs. sitting tenant rent by bedroom type, and the cleaned table as a CSV download.
 
@@ -62,12 +69,12 @@ balloons.py       city positions (west to east) and data for the poster
 balloons.html     draws the poster (SVG + JavaScript)
 tests/test_data.py
 notebooks/cmhc_analysis.ipynb   my original analysis with static charts
-data/             the CMHC files (2025 and 2026)
+data/             the CMHC files (2022 to 2026)
 ```
 
 ## Run it
 
-The 2025 and 2026 CMHC files are in `data/`, so the app works as soon as it starts. To add a year, download *Rental Market Survey, Canada* from CMHC (Rental Market Report data tables), keep the year in the file name (e.g. `rmr-canada-2027-en.xlsx`) and put it in `data/`. If the folder is empty, the app asks you to upload the files instead.
+The CMHC files for 2022 to 2026 are in `data/`, so the app works as soon as it starts. To add a year, download *Rental Market Survey, Canada* from CMHC (Rental Market Report data tables), keep the year in the file name (e.g. `rmr-canada-2027-en.xlsx`) and put it in `data/`. If the folder is empty, the app asks you to upload the files instead.
 
 ### Streamlit Community Cloud (no install)
 

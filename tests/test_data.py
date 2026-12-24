@@ -48,7 +48,7 @@ def test_cities_and_canada(tables):
 def test_montreal(tables):
     m = city(tables[0], "Montréal")
     assert (m.rent_2bed, m.rent_change, m.vacancy, m.turnover) == (1346, 7.2, 2.9, 9.4)
-    assert round(m.new_tenant_premium, 1) == 21.3
+    assert round(m.new_tenant_premium, 1) == 25.9   # 2-bedrooms: new tenants vs those who stayed
 
 
 @needs_file
@@ -93,3 +93,16 @@ def test_years_agree(tables):
     for name in ["vacancy", "rent_2bed", "rent_change", "rent_all"]:
         assert (both[name] - both[name + "_prev_next"]).abs().max() < 0.01
     assert city(new, "Calgary").rent_change == -1.6
+
+
+OLD_FILE = Path(__file__).parents[1] / "data" / "rmr-canada-2022-en.xlsx"
+
+
+@pytest.mark.skipif(not OLD_FILE.exists(), reason="CMHC 2022 file not in data/")
+def test_older_file_layout():
+    """Files before 2025 have a smaller Table 6.0 (2-bedrooms only); the poster numbers still work."""
+    cities, national = build_tables(OLD_FILE.read_bytes())
+    assert looks_ok(cities) == [] and unplaced_cities(cities) == []
+    assert (national.rent_2bed, national.rent_change, national.vacancy) == (1302, 5.5, 1.9)
+    assert cities.new_tenant_premium.notna().sum() > 25     # the band still has data
+    assert cities.rent_est_studio.isna().all()              # sizes other than 2-bed: not in this file

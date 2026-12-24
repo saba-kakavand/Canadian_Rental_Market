@@ -66,7 +66,7 @@ def city_rows(cities):
             "order": [PROVINCES.index(province) if province else 99, longitude or 0],
             "change": number(c.rent_change),                         # height
             "vacancy": number(c.vacancy),                            # size
-            "rent": number(c.rent_all),                              # colour
+            "rent": number(c.rent_2bed),                             # colour
             "premium": number(c.new_tenant_premium),                 # band
             "swing": number(c.stability),                            # string and sway
             # extra lines in the hover card
@@ -78,12 +78,12 @@ def city_rows(cities):
 
 
 def balloon_html(years, year):
-    """The poster page. All years go in so every year uses the same scales."""
+    """The poster page. All years go in: the year bar switches between them, on the same scales."""
     data = {
         "year": year,
         "provinces": PROVINCES,
         "years": {str(y): {"cities": city_rows(c),
-                           "canada": {"change": number(n.rent_change), "rent": number(n.rent_all),
+                           "canada": {"change": number(n.rent_change), "rent": number(n.rent_2bed),
                                       "vacancy": number(n.vacancy)}}
                   for y, (c, n) in years.items()},
     }

@@ -89,21 +89,23 @@ for year, content in read_files().items():
     for problem in looks_ok(years[year][0]):
         st.warning(f"⚠️ {year} file: {problem}. CMHC may have changed the layout.")
 
-# --- poster: the latest year (older files only keep the scales the same)
-year = max(years)
-cities, national = years[year]
-st.iframe(balloon_html(years, year), height="content")
-if unplaced_cities(cities):
-    st.caption("📌 Not in the west-to-east list in balloons.py yet: " + ", ".join(unplaced_cities(cities)))
+# --- poster: opens on the latest year; its year bar switches between all of them
+st.iframe(balloon_html(years, max(years)), height="content")
+unplaced = sorted({name for c, _ in years.values() for name in unplaced_cities(c)})
+if unplaced:
+    st.caption("📌 Not in the west-to-east list in balloons.py yet: " + ", ".join(unplaced))
 
-# --- dig deeper
+# --- dig deeper, for one year
 st.subheader("🔍 Dig deeper")
+year = st.segmented_control("Year", sorted(years), default=max(years)) or max(years)
+cities, national = years[year]
 only_big = st.toggle("Only the 6 big cities")
 shown = cities[cities.centre.isin(BIG_CITIES)] if only_big else cities
 tab_rank, tab_beds, tab_data = st.tabs(["🍭 Rank the cities", "🛏️ By bedrooms", "🗂️ The data"])
 
 with tab_rank:
-    label = st.radio("Compare", list(METRICS), horizontal=True)
+    available = [m for m, (col, _) in METRICS.items() if shown[col].notna().any()]  # older files have fewer measures
+    label = st.radio("Compare", available, horizontal=True)
     column, unit = METRICS[label]
     st.plotly_chart(lollipop(shown, column, unit, national[column]), width="stretch")
 

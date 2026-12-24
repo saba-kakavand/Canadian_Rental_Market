@@ -47,19 +47,24 @@ def build_tables(excel_bytes):
                                           11: "rent_2bed_prev", 13: "rent_2bed",
                                           15: "rent_change_prev", 17: "rent_change"})
 
-    # Table 6.0: rent for new vs sitting tenants by bedroom type (older files may not have it)
-    if "Table 6.0" in sheets:
-        t60 = load_table(sheets, "Table 6.0", table_60_columns()).drop(columns="is_city")
-        df = df.merge(t60, on="centre", how="left")
+    # Table 6.0: rent for new vs sitting tenants. From 2025 it has every bedroom type;
+    # before that it has 2-bedrooms only, in a smaller layout.
+    if sheets["Table 6.0"].shape[1] >= 40:
+        t60 = load_table(sheets, "Table 6.0", table_60_columns())
     else:
-        for name in list(table_60_columns().values())[1:]:
-            df[name] = float("nan")
+        t60 = load_table(sheets, "Table 6.0", {0: "centre", 2: "new_tenant_2bed_prev", 4: "new_tenant_2bed",
+                                                9: "same_tenant_2bed_prev", 11: "same_tenant_2bed"})
+    df = df.merge(t60.drop(columns="is_city"), on="centre", how="left")
+    for name in list(table_60_columns().values())[1:]:
+        if name not in df:
+            df[name] = float("nan")  # not in older files
 
     for s in ["", "_prev"]:
         for b in BEDROOMS:  # estimated average rent per size; "total" is all sizes
             df[f"rent_est_{b}{s}"] = average_rent(df[f"new_tenant_{b}{s}"], df[f"same_tenant_{b}{s}"], df["turnover" + s])
         df["rent_all" + s] = df["rent_est_total" + s]
-        df["new_tenant_premium" + s] = (df["new_tenant_total" + s] / df["same_tenant_total" + s] - 1) * 100
+        # how much more a new tenant pays than one who stayed, 2-bedrooms (in every year's file)
+        df["new_tenant_premium" + s] = (df["new_tenant_2bed" + s] / df["same_tenant_2bed" + s] - 1) * 100
 
     # stability: how much the 2-bed rent rise changed from the year before (in points)
     df["stability"] = (df.rent_change - df.rent_change_prev).abs()
