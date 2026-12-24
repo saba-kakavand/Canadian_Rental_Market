@@ -39,10 +39,7 @@
   /* intro: a house full of balloons; the rest of the poster stays hidden until it bursts */
   #poster, #stats, .years, .hint { transition: opacity .8s; }
   body.intro #poster, body.intro #stats, body.intro .years, body.intro .hint { opacity: 0; pointer-events: none; }
-  #house { cursor: pointer; transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 1.6s ease-in-out infinite; }
-  @keyframes breathe { 50% { transform: scale(1.03, 1.05); } }
-  #house.shake { animation: shake .1s linear 7; }
-  @keyframes shake { 25% { transform: translate(-4px, 0) scale(1.05, 1.08); } 75% { transform: translate(4px, 0) scale(1.08, 1.05); } }
+  #house { cursor: pointer; }
   .piece { transform-box: fill-box; transform-origin: center; transition: transform .7s ease-out, opacity .7s; }
   #boom { transform-box: fill-box; transform-origin: center; transition: transform .5s ease-out, opacity .9s ease-in .3s; }
   #tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .12s; width: 280px;
@@ -446,45 +443,83 @@ playButton.onclick = () => {
   }, 1800);
 };
 
-// ---- intro: a house full of balloons. Click it and it bursts; the balloons fly to their cities.
+// ---- intro: a house stuffed with balloons. Its walls bend; click it and it bursts, and the balloons fly to their cities.
 drawLegend(); drawExtras();
 function intro() {
   const targets = looksOf(year), list = order.filter(p => targets[p.name]);
-  const HX = W / 2, HW = 320, HB = GROUND, HT = GROUND - 230, roofTop = HT - 150;
+  const HX = W / 2, HW = 300, HB = GROUND, HT = GROUND - 200, roofTop = HT - 135;
+  const x0 = HX - HW / 2, x1 = HX + HW / 2, midY = (HT + HB) / 2;
   const layer = add(chart, "g");
-  const ask = add(layer, "text", {x: HX, y: roofTop - 40, "text-anchor": "middle", "font-size": 13, fill: MUTED, class: "mono"},
+  const ask = add(layer, "text", {x: HX, y: roofTop - 45, "text-anchor": "middle", "font-size": 13, fill: MUTED, class: "mono"},
                   "CLICK THE HOUSE");
   const house = add(layer, "g", {id: "house"});
-  const roof = add(house, "path", {d: `M ${HX - HW / 2 - 24} ${HT} L ${HX} ${roofTop} L ${HX + HW / 2 + 24} ${HT} Z`,
-                                   fill: "#f0e6d4", stroke: NAVY, "stroke-width": 2, class: "piece"});
-  const wall = add(house, "rect", {x: HX - HW / 2, y: HT, width: HW, height: HB - HT, fill: "#f0e6d4",
-                                   stroke: NAVY, "stroke-width": 2, class: "piece"});
-  // the balloons packed inside the walls, in rows
-  const cols = Math.ceil(Math.sqrt(list.length * HW / (HB - HT))), rows = Math.ceil(list.length / cols);
-  const cw = HW / cols, ch = (HB - HT) / rows, packed = {};
-  list.forEach((p, i) => {
-    const b = targets[p.name], col = i % cols, row = Math.floor(i / cols);
-    packed[p.name] = {x: HX - HW / 2 + cw * (col + .5), y: HT + ch * (row + .5) + 4, r: Math.min(b.r, cw * .42, ch * .38)};
-    add(house, "path", {d: balloonPath(packed[p.name].x, packed[p.name].y, packed[p.name].r), fill: b.color,
-                        stroke: "rgba(29,43,74,.25)", class: "piece"});
+  add(house, "rect", {x: x0 - 40, y: roofTop - 20, width: HW + 80, height: HB - roofTop + 20, fill: "transparent"});  // click anywhere on it
+  const line = {fill: "none", stroke: NAVY, "stroke-width": 1.6, "stroke-linejoin": "round", "stroke-linecap": "round", class: "piece"};
+
+  // the balloons, scattered at random through the walls and the roof, overlapping and tilted
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // same "random" mess every time
+  const inside = (x, y, r) => y + r < HB - 4 && x - r > x0 + 4 && x + r < x1 - 4 &&
+                              (y - r > HT || Math.abs(x - HX) < (y - r - roofTop) * (HW / 2) / (HT - roofTop));
+  const packed = {}, inner = add(house, "g");
+  list.forEach(p => {
+    const r = Math.min(targets[p.name].r * 1.5, 30);    // bigger than in the chart, so the house looks stuffed
+    let best = null;
+    for (let k = 0; k < 40; k++) {          // try spots, keep the one that overlaps the others least
+      const x = x0 + rand() * HW, y = roofTop + rand() * (HB - roofTop);
+      if (!inside(x, y, r)) continue;
+      const crowd = Object.values(packed).reduce((s, q) => s + Math.max(0, q.r + r - Math.hypot(q.x - x, q.y - y)), 0);
+      if (!best || crowd < best.crowd) best = {x, y, crowd};
+    }
+    best = best || {x: HX, y: midY};
+    packed[p.name] = {x: best.x, y: best.y, r, tilt: rand() * 50 - 25, phase: rand() * 6.3,
+                      el: add(inner, "path", {d: balloonPath(best.x, best.y, r), fill: targets[p.name].color,
+                                              stroke: "rgba(29,43,74,.3)", style: "transition: opacity .5s"})};
   });
+  const wall = add(house, "path", line), roof = add(house, "path", line);
+  add(house, "line", {x1: x0 - 70, x2: x1 + 70, y1: HB, y2: HB, stroke: NAVY, "stroke-width": 1.2, class: "piece"});
+  const marks = add(layer, "g", {opacity: 0});                // little motion marks beside the walls, like the sketch
+  [-1, 1].forEach(side => [-22, 0, 22].forEach(dy =>
+    add(marks, "line", {x1: HX + side * (HW / 2 + 40), x2: HX + side * (HW / 2 + 58), y1: midY + dy, y2: midY + dy - 6 * side,
+                        stroke: NAVY, "stroke-width": 1.6, "stroke-linecap": "round"})));
+
+  // draw the house with its walls bent outward by `bend` px; the balloons push out with it
+  function shape(bend, shakeX = 0) {
+    const sx = shakeX;
+    wall.setAttribute("d", `M ${x0 + sx} ${HB} Q ${x0 - bend + sx} ${midY} ${x0 + sx} ${HT} Q ${HX + sx} ${HT - bend * .7} ${x1 + sx} ${HT}
+                            Q ${x1 + bend + sx} ${midY} ${x1 + sx} ${HB}`);
+    roof.setAttribute("d", `M ${x0 - 24 + sx} ${HT + 16} L ${HX + sx} ${roofTop - bend * .8} L ${x1 + 24 + sx} ${HT + 16}`);
+    const grow = 1 + bend / 260, now = performance.now() / 1000;
+    for (const b of Object.values(packed)) {
+      const jx = Math.sin(now * 9 + b.phase) * bend * .06, px = HX + (b.x - HX) * grow + sx + jx, py = HB - (HB - b.y) * grow;
+      b.now = {x: px, y: py};
+      b.el.setAttribute("transform", `translate(${px - b.x} ${py - b.y}) rotate(${b.tilt + jx * 2} ${b.x} ${b.y})`);
+    }
+  }
+
+  // waiting: the walls bend in and out, as if the balloons are pushing
+  let waiting = true;
+  requestAnimationFrame(function idle(now) {
+    if (!waiting) return;
+    shape(8 + 6 * Math.sin(now / 400));
+    requestAnimationFrame(idle);
+  });
+
   const skip = add(layer, "text", {x: HX, y: GROUND + 40, "text-anchor": "middle", "font-size": 12, fill: MUTED,
                                    class: "mono", style: "cursor:pointer; text-decoration: underline"}, "skip the intro");
-
-  function finish() { layer.remove(); document.body.classList.remove("intro"); drawBalloons(targets, false); }
+  function finish() { waiting = false; layer.remove(); document.body.classList.remove("intro"); drawBalloons(targets, false); }
   skip.onclick = finish;
   house.onclick = () => {
-    house.onclick = null; skip.remove(); ask.remove();
-    house.classList.add("shake");                         // 1. the house fills up and shakes
-    setTimeout(() => {                                    // 2. BOOM: the walls and roof fly apart
-      house.classList.remove("shake"); house.style.animation = "none";
-      house.querySelectorAll(".piece").forEach(el => el.style.opacity = 0);
-      [[roof, "translate(0,-140px) rotate(-12deg)"], [wall, "translate(0,60px) scale(1.4)"]]
-        .forEach(([el, move]) => el.style.transform = move);
-      const boom = add(layer, "text", {id: "boom", x: HX, y: HT + 40, "text-anchor": "middle", "font-size": 64,
+    house.onclick = null; skip.remove(); ask.remove(); waiting = false;
+    marks.setAttribute("opacity", 1);
+    animate(800, t => shape(10 + 50 * t * t, Math.sin(t * 60) * 5 * t), () => {   // 1. the walls bulge and shake
+      marks.remove();                                     // 2. BOOM: the walls and roof fly apart
+      wall.style.transform = "scale(1.5)"; roof.style.transform = "translate(0,-140px) rotate(-14deg)";
+      house.querySelectorAll("path, line").forEach(el => el.style.opacity = 0);
+      const boom = add(layer, "text", {id: "boom", x: HX, y: HT + 30, "text-anchor": "middle", "font-size": 64,
                                        "font-weight": 700, fill: ORANGE}, "BOOM");
-      for (let i = 0; i < 14; i++) {                      // little burst lines, like the sketch
-        const a = i / 14 * 2 * Math.PI, r1 = 200, r2 = 250;
+      for (let i = 0; i < 14; i++) {                      // little burst lines
+        const a = i / 14 * 2 * Math.PI, r1 = 210, r2 = 255;
         add(layer, "line", {x1: HX + r1 * Math.cos(a), y1: HT + r1 * Math.sin(a) * .7, x2: HX + r2 * Math.cos(a),
                             y2: HT + r2 * Math.sin(a) * .7, stroke: NAVY, "stroke-width": 2.5, class: "piece"});
       }
@@ -493,15 +528,15 @@ function intro() {
       animate(1600, t => {                                // 3. the balloons fly out to their cities
         const now = {};
         list.forEach((p, i) => {
-          const a = packed[p.name], b = targets[p.name];
+          const a = packed[p.name], b = targets[p.name], from = a.now || a;
           const e = ease(Math.max(0, Math.min(1, t * 1.4 - (i / list.length) * .4)));   // a little one after another
-          now[p.name] = {...b, x: between(a.x, b.x, e), y: between(a.y, b.y, e) - Math.sin(Math.PI * e) * 120,
+          now[p.name] = {...b, x: between(from.x, b.x, e), y: between(from.y, b.y, e) - Math.sin(Math.PI * e) * 120,
                          r: between(a.r, b.r, e), wobble: b.wobble * e, bandLines: e > .8 ? b.bandLines : 0,
                          ringR: e > .95 ? undefined : null};
         });
         drawBalloons(now, true);
       }, finish);
-    }, 700);
+    });
   };
 }
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
