@@ -4,11 +4,12 @@ Run with `pytest`. Tests that need the file are skipped if
 data/rmr-canada-2025-en.xlsx is not there (and the last test also needs the 2026 file).
 """
 
+import json
 from pathlib import Path
 
 import pytest
 
-from balloons import find_place, unplaced_cities
+from balloons import find_place, guide_html, unplaced_cities
 from data_prep import average_rent, build_tables, looks_ok, year_from_filename
 
 FILE = Path(__file__).parents[1] / "data" / "rmr-canada-2025-en.xlsx"
@@ -106,3 +107,14 @@ def test_older_file_layout():
     assert (national.rent_2bed, national.rent_change, national.vacancy) == (1302, 5.5, 1.9)
     assert cities.new_tenant_premium.notna().sum() > 25     # the band still has data
     assert cities.rent_est_studio.isna().all()              # sizes other than 2-bed: not in this file
+
+
+@needs_file
+def test_guide_examples(tables):
+    # the "how to read" page picks the lowest and highest city for each measure (2025 file)
+    html = guide_html(*tables, 2025)
+    assert "__DATA__" not in html
+    data = json.loads(html.split("const DATA = ")[1].split(";\n")[0])
+    for measure in ["height", "size", "band", "colour", "string"]:
+        low, high = data[measure]
+        assert low["value"] <= high["value"]

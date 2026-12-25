@@ -40,6 +40,8 @@ October 2025:
 | Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (2-bedrooms) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
 | String and sway | stability: change in the 2-bedroom rent increase vs. the year before | the bigger the change, the deeper the string's waves (every string has the same smooth rhythm) and the more the balloon sways: 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend. A dashed string means there's no data for last year's rise, so there's nothing to compare |
 
+New to the chart? The **How to read the balloons** page (top bar) goes through the five measures one at a time, with the lowest and highest city of the year as examples.
+
 The legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data.
 
 Hovering a balloon shows the exact numbers, last year's rise, how many homes got a new tenant, and the average rent for each apartment size:
@@ -63,7 +65,8 @@ Cities are ordered west to east. If CMHC hid a city's rent change, the city is l
 ## Files
 
 ```
-app.py            Streamlit app: loads the years, controls, poster, tabs
+app.py            Streamlit app: loads the years; pages for the poster, the guide and Dig deeper
+guide.html        the "how to read a balloon" page, one measure per step
 data_prep.py      cleans one CMHC file into a table per city
 balloons.py       city positions (west to east) and data for the poster
 balloons.html     draws the poster (SVG + JavaScript)
