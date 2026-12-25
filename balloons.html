@@ -10,7 +10,7 @@
           --sans: Inter, sans-serif; --mono: 'IBM Plex Mono', monospace; }
   body { margin: 0; position: relative; background: var(--sky); color: var(--navy); font-family: var(--sans); }
   .caps { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
-  header { text-align: center; padding: 10px 0 4px; }
+  header { text-align: center; padding: 26px 0 4px; }
   h1 { font: 700 34px var(--sans); margin: 0 0 3px; }
   .hint { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
   svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -450,7 +450,7 @@ track.onpointerup = snapKnob;
 snapKnob();
 
 // clouds: a few soft white puffs, each made of circles
-const CLOUDS = [[3, 1, 1.1], [77, 2, 1], [89, 15, .7]];  // x %, y %, size: kept off the chart
+const CLOUDS = [[3, 4, 1.1], [77, 5, 1], [89, 17, .7]];  // x %, y %, size: kept off the chart
 CLOUDS.forEach(([x, y, k]) => {
   document.getElementById("clouds").insertAdjacentHTML("beforeend",
     `<svg viewBox="0 0 200 80" style="left:${x}%; top:${y}%; width:${200 * k}px">
@@ -462,7 +462,7 @@ CLOUDS.forEach(([x, y, k]) => {
 drawLegend(); drawExtras();
 function intro() {
   const targets = looksOf(year), list = order.filter(p => targets[p.name]);
-  const HX = W / 2, HW = 220, HB = 190, HT = HB - 150, roofTop = HT - 100;   // small, close to the title
+  const HX = W / 2, HW = 220, HB = 300, HT = HB - 150, roofTop = HT - 100;   // small, close to the title
   const x0 = HX - HW / 2, x1 = HX + HW / 2, midY = (HT + HB) / 2;
   const layer = add(chart, "g");
   const ask = add(layer, "text", {x: HX, y: HB + 34, "text-anchor": "middle", "font-size": 13, fill: MUTED, class: "mono"},
@@ -503,12 +503,12 @@ function intro() {
     const sx = shakeX;
     wall.setAttribute("d", `M ${x0 + sx} ${HB} Q ${x0 - bend + sx} ${midY} ${x0 + sx} ${HT} Q ${HX + sx} ${HT - bend * .7} ${x1 + sx} ${HT}
                             Q ${x1 + bend + sx} ${midY} ${x1 + sx} ${HB}`);
-    roof.setAttribute("d", `M ${x0 - 24 + sx} ${HT + 16} L ${HX + sx} ${roofTop - bend * .8} L ${x1 + 24 + sx} ${HT + 16}`);
-    const grow = 1 + bend / 260, now = performance.now() / 1000;
+    roof.setAttribute("d", `M ${x0 - 24 - bend * .6 + sx} ${HT + 16} L ${HX + sx} ${roofTop - bend * .5} L ${x1 + 24 + bend * .6 + sx} ${HT + 16}`);
+    const grow = 1 + bend / 450, swell = 1 + bend / 110, now = performance.now() / 1000;   // spread a little, swell a lot
     for (const b of Object.values(packed)) {
       const jx = Math.sin(now * 9 + b.phase) * bend * .06, px = HX + (b.x - HX) * grow + sx + jx, py = HB - (HB - b.y) * grow;
       b.now = {x: px, y: py};
-      b.el.setAttribute("transform", `translate(${px - b.x} ${py - b.y}) rotate(${b.tilt + jx * 2} ${b.x} ${b.y})`);
+      b.el.setAttribute("transform", `translate(${px - b.x} ${py - b.y}) rotate(${b.tilt + jx * 2} ${b.x} ${b.y}) translate(${b.x} ${b.y}) scale(${swell}) translate(${-b.x} ${-b.y})`);
     }
   }
 
@@ -516,7 +516,7 @@ function intro() {
   let waiting = true;
   requestAnimationFrame(function idle(now) {
     if (!waiting) return;
-    shape(8 + 6 * Math.sin(now / 400));
+    shape(1.5 + 1.5 * Math.sin(now / 500));   // at rest: the walls barely breathe
     requestAnimationFrame(idle);
   });
 
@@ -527,7 +527,7 @@ function intro() {
   house.onclick = () => {
     house.onclick = null; skip.remove(); ask.remove(); waiting = false;
     marks.setAttribute("opacity", 1);
-    animate(800, t => shape(10 + 50 * t * t, Math.sin(t * 60) * 5 * t), () => {   // 1. the walls bulge and shake
+    animate(1100, t => shape(3 + 60 * t * t, Math.sin(t * 70) * 6 * t), () => {   // 1. the walls bloat far out and shake
       marks.remove();                                     // 2. BOOM: the walls and roof fly apart
       wall.style.transform = "scale(1.5)"; roof.style.transform = "translate(0,-140px) rotate(-14deg)";
       house.querySelectorAll("path, line").forEach(el => el.style.opacity = 0);

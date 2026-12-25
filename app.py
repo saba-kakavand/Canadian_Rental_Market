@@ -91,7 +91,7 @@ for year, content in read_files().items():
 
 def poster_page():
     """The first page: only the poster (it opens on the latest year; its time line switches years)."""
-    st.html("<style>[data-testid='stMainBlockContainer'] { padding-top: 2.5rem; }</style>")  # title closer to the top
+    st.html("<style>[data-testid='stMainBlockContainer'] { padding-top: 3.5rem; }</style>")  # title closer to the top
     st.iframe(balloon_html(years, max(years)), height="content")
     unplaced = sorted({name for c, _ in years.values() for name in unplaced_cities(c)})
     if unplaced:
