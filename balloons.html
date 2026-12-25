@@ -47,6 +47,21 @@
   #poster, #stats, .years, .hint { transition: opacity .8s; }
   body.intro #poster, body.intro #stats, body.intro .years, body.intro .hint { opacity: 0; pointer-events: none; }
   #house { cursor: pointer; }
+  /* the tour after the intro: a card explains one measure while two real balloons light up */
+  #howto { font: 600 12px var(--mono); color: var(--navy); background: #fff; border: 1.5px solid var(--navy);
+           border-radius: 999px; padding: 3px 12px; margin-left: 8px; cursor: pointer; }
+  #tour { position: absolute; display: none; width: 470px; transform: translateX(-50%); background: #fff; border-radius: 16px;
+          padding: 16px 22px; box-shadow: 0 10px 30px rgba(29,43,74,.2); font: 15px/1.5 var(--sans); z-index: 5; }
+  #tour h2 { font: 700 22px var(--sans); margin: 2px 0 6px; }
+  #tour p { margin: 0 0 6px; }
+  #tour .ex { color: var(--muted); font-size: 14px; }
+  #tour b.low { color: #3e7fae; } #tour b.high { color: #c8553d; }
+  #tour nav { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  #tour nav span { flex: 1; text-align: center; }
+  #tour button { font: 600 12px var(--mono); color: var(--navy); background: #fff; border: 1.5px solid var(--navy); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+  #tour button.go { background: var(--navy); color: #fff; }
+  #tour button:disabled { opacity: .3; cursor: default; }
+  #tour .skip { border: 0; text-decoration: underline; color: var(--muted); padding: 5px 4px; }
   .piece { transform-box: fill-box; transform-origin: center; transition: transform .7s ease-out, opacity .7s; }
   #tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .12s; width: 280px;
          background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
@@ -67,11 +82,12 @@
   <h1>A data story of Canada's rental market</h1>
   <div class="caps" id="subtitle"></div>
   <div class="years" id="track"><div id="knob"></div></div>
-  <p class="hint">One balloon per city, from west to east. Drag the time line, then hover or click a balloon to read its story.</p>
+  <p class="hint">One balloon per city, from west to east. Drag the time line, then hover or click a balloon to read its story. <button id="howto">How to read a balloon</button></p>
 </header>
 <svg id="chart" viewBox="0 0 1440 800"></svg>
 <div class="stats" id="stats"></div>
 <div id="tip"></div>
+<div id="tour"></div>
 
 <script>
 const DATA = __DATA__;
@@ -254,12 +270,13 @@ function look(name, y) {
 const ringOf = y => yearData(y).canada.vacancy === null ? null : radius(yearData(y).canada.vacancy);
 
 // Draw every balloon. `looks` = {name: look}; `still` = no sway and no hover (used while animating).
+const balloonEl = {};
 function drawBalloons(looks, still) {
   balloons.replaceChildren();
   order.forEach((place, i) => {
     const b = looks[place.name];
     if (!b || b.r < 1) return;
-    const holder = add(balloons, "g", {class: still ? "city" : "sway city"});
+    const holder = balloonEl[place.name] = add(balloons, "g", {class: still ? "city" : "sway city"});
     if (!still) {
       holder.style.transformOrigin = `${b.x}px ${GROUND}px`;
       holder.style.setProperty("--sway", b.sway);
@@ -271,7 +288,7 @@ function drawBalloons(looks, still) {
   });
 }
 
-let pinned = null;                                     // a clicked city keeps its card open
+let pinned = null, touring = false;                     // a clicked city keeps its card open; no hover during the tour
 function unfocus() {
   chart.classList.remove("focus"); chart.querySelectorAll(".on").forEach(el => el.classList.remove("on"));
   tip.style.opacity = 0;
@@ -283,15 +300,15 @@ function hover(balloon, name, c) {
     tip.innerHTML = story(c); tip.style.opacity = 1;
   };
   [balloon, name].forEach(el => {
-    el.onmouseenter = () => { if (!pinned) show(); };
-    el.onclick = e => { pinned = balloon; show(); el.onmousemove(e); };
+    el.onmouseenter = () => { if (!pinned && !touring) show(); };
+    el.onclick = e => { if (touring) return; pinned = balloon; show(); el.onmousemove(e); };
     el.onmousemove = e => {
-      if (pinned && pinned !== balloon) return;
+      if (touring || (pinned && pinned !== balloon)) return;
       const below = e.pageY + 16 + tip.offsetHeight < document.body.scrollHeight;
       tip.style.left = Math.min(e.pageX + 16, innerWidth - 324) + "px";
       tip.style.top = (below ? e.pageY + 16 : e.pageY - tip.offsetHeight - 12) + "px";
     };
-    el.onmouseleave = () => { if (!pinned) unfocus(); };
+    el.onmouseleave = () => { if (!pinned && !touring) unfocus(); };
   });
 }
 
@@ -317,20 +334,21 @@ function story(c) {
 // ---- legend: a column on the left, one short explanation per part, examples at the chart's real scale
 const LX = 120, mid = RENT_COLORS[1];
 function key(y, title, lines, examples = [], groundGap = 0, lift = 16) {
-  add(legend, "text", {x: LX, y, "text-anchor": "middle", "font-size": 11, "font-weight": 600,
+  const g = add(legend, "g", {"data-key": title, style: "transition: opacity .3s"});
+  add(g, "text", {x: LX, y, "text-anchor": "middle", "font-size": 11, "font-weight": 600,
                        "letter-spacing": "1", fill: NAVY, class: "mono"}, title);
-  lines.forEach((t, i) => add(legend, "text", {x: LX, y: y + 15 + i * 13, "text-anchor": "middle",
+  lines.forEach((t, i) => add(g, "text", {x: LX, y: y + 15 + i * 13, "text-anchor": "middle",
                                                "font-size": 10.5, fill: "#4b5e74", class: "mono"}, t));
   const G = y + 15 + lines.length * 13 + groundGap, gap = Math.min(52, 170 / Math.max(1, examples.length));
   examples.forEach((ex, i) => {
     const x = LX + (i - (examples.length - 1) / 2) * gap;
-    const holder = ex.sway === undefined ? legend : add(legend, "g", {class: "sway"});
+    const holder = ex.sway === undefined ? g : add(g, "g", {class: "sway"});
     if (ex.sway !== undefined) { holder.style.transformOrigin = `${x}px ${G}px`; holder.style.setProperty("--sway", ex.sway); }
     const r = ex.balloon.r || 10;
     drawBalloon(holder, {x, groundY: G, color: mid, r, y: G - lift - 1.15 * r, ...ex.balloon});
-    add(legend, "text", {x, y: G + 13, "text-anchor": "middle", "font-size": 10, fill: "#4b5e74", class: "mono"}, ex.label);
+    add(g, "text", {x, y: G + 13, "text-anchor": "middle", "font-size": 10, fill: "#4b5e74", class: "mono"}, ex.label);
   });
-  if (examples.length) add(legend, "line", {x1: LX - 85, x2: LX + 85, y1: G, y2: G, stroke: "#b8d1e5"});
+  if (examples.length) add(g, "line", {x1: LX - 85, x2: LX + 85, y1: G, y2: G, stroke: "#b8d1e5"});
 }
 function drawLegend() {
   const ringR = ringOf(year);
@@ -424,7 +442,7 @@ function looksOf(y) { return Object.fromEntries(order.map(p => [p.name, look(p.n
 // ---- switching years: balloons float to their new height and size
 let busy = false, wanted = year;
 function setYear(next) {
-  wanted = next; pinned = null; unfocus();
+  wanted = next; pinned = null; endTour(); unfocus();
   if (busy || next === year) return;
   busy = true;
   const from = looksOf(year), to = looksOf(next);
@@ -467,6 +485,60 @@ CLOUDS.forEach(([x, y, k]) => {
     `<svg viewBox="0 0 200 80" style="left:${x}%; top:${y}%; width:${200 * k}px">
        <circle cx="60" cy="50" r="28"/><circle cx="95" cy="38" r="36"/><circle cx="135" cy="50" r="26"/>
        <rect x="40" y="50" width="120" height="28" rx="14"/></svg>`);
+});
+
+// ---- tour: the five measures one by one, each shown on the lowest and highest city of the year
+const TOUR = [
+  ["HEIGHT", "Height", "change", v => pct(v), "Height shows how much the rent rose in one year.",
+   (lo, hi) => `${lo} sits low, ${hi} floats high. The dashed line is Canada.`],
+  ["SIZE", "Size", "vacancy", v => v.toFixed(1) + "%", "Size shows how many homes are empty (the vacancy rate).",
+   (lo, hi) => `${lo} is small, ${hi} is big. The dashed ring is Canada's average.`],
+  ["BAND", "Band", "premium", v => pct(v), `The band shows how much more new tenants pay than people who stayed: one line per ${BAND_STEP}%.`,
+   (lo, hi) => `${lo} has no lines, ${hi} has the most.`],
+  ["COLOUR", "Colour", "rent", v => money(v), "Colour shows the average rent of a 2-bedroom apartment.",
+   (lo, hi) => `${lo} is light (cheap), ${hi} is dark red (expensive).`],
+  ["STRING & SWAY", "String", "swing", v => v.toFixed(1) + " pts", "The string shows how stable the rent is: the more this year's rise differs from last year's, the deeper the waves and the more it sways.",
+   (lo, hi) => `${lo} is steady, ${hi} is the most wobbly.`],
+];
+const tourCard = document.getElementById("tour");
+let tourStep = 0;
+function endTour() {
+  if (!touring) return;
+  touring = false; tourCard.style.display = "none"; unfocus();
+  extras.style.opacity = 1; legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = 1);
+}
+function showStep(i) {
+  tourStep = i;
+  const [keyName, title, field, fmt, text, example] = TOUR[i];
+  const shown = yearData(year).cities.filter(c => c.change !== null && c[field] !== null && balloonEl[c.name])
+                                     .sort((a, b) => a[field] - b[field]);
+  const lo = shown[0], hi = shown[shown.length - 1];
+  unfocus(); chart.classList.add("focus");                 // light up the two cities, dim the rest
+  [lo, hi].forEach(c => { balloonEl[c.name].classList.add("on"); label[c.name].classList.add("on"); });
+  legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = k.dataset.key === keyName ? 1 : .2);
+  extras.style.opacity = i === 0 ? 1 : .15;               // the Canada line matters for height
+  tourCard.innerHTML = `<div class="caps">${i + 1} of ${TOUR.length}</div><h2>${title}</h2><p>${text}</p>
+    <p class="ex">${example(`<b class="low">${lo.name} ${fmt(lo[field])}</b>`, `<b class="high">${hi.name} ${fmt(hi[field])}</b>`)}</p>
+    <nav><button class="skip">skip</button><span></span><button class="back" ${i ? "" : "disabled"}>← Back</button>
+    <button class="go">${i === TOUR.length - 1 ? "Explore →" : "Next →"}</button></nav>`;
+  tourCard.querySelector(".back").onclick = () => showStep(i - 1);
+  tourCard.querySelector(".go").onclick = () => i === TOUR.length - 1 ? endTour() : showStep(i + 1);
+  tourCard.querySelector(".skip").onclick = endTour;
+}
+function startTour() {
+  pinned = null; touring = true; extras.style.opacity = .15;
+  const box = chart.getBoundingClientRect();               // the card sits over the callout boxes
+  tourCard.style.left = (box.left + box.width * (LEFT + (W - RIGHT - LEFT) / 2) / W) + "px";
+  tourCard.style.top = (box.top + scrollY + 6) + "px";
+  tourCard.style.display = "block";
+  showStep(0);
+}
+document.getElementById("howto").onclick = startTour;
+document.addEventListener("keydown", e => {
+  if (!touring) return;
+  if (e.key === "ArrowRight" && tourStep < TOUR.length - 1) showStep(tourStep + 1);
+  if (e.key === "ArrowLeft" && tourStep > 0) showStep(tourStep - 1);
+  if (e.key === "Escape") endTour();
 });
 
 // ---- intro: a house stuffed with balloons. Its walls bend; click it and it bursts, and the balloons fly to their cities.
@@ -533,8 +605,9 @@ function intro() {
 
   const skip = add(layer, "text", {x: HX, y: HB + 58, "text-anchor": "middle", "font-size": 12, fill: MUTED,
                                    class: "mono", style: "cursor:pointer; text-decoration: underline"}, "skip the intro");
-  function finish() { waiting = false; layer.remove(); document.body.classList.remove("intro"); drawBalloons(targets, false); }
-  skip.onclick = finish;
+  function finish(tour) { waiting = false; layer.remove(); document.body.classList.remove("intro"); drawBalloons(targets, false);
+                          if (tour === true) setTimeout(startTour, 500); }
+  skip.onclick = () => finish();
   house.onclick = () => {
     house.onclick = null; skip.remove(); ask.remove(); waiting = false;
     marks.setAttribute("opacity", 1);
@@ -559,7 +632,7 @@ function intro() {
                          ringR: e > .95 ? undefined : null};
         });
         drawBalloons(now, true);
-      }, finish);
+      }, () => finish(true));
     });
   };
 }

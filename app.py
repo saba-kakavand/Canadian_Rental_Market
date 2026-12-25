@@ -5,7 +5,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
-from balloons import balloon_html, guide_html, unplaced_cities
+from balloons import balloon_html, unplaced_cities
 from data_prep import BEDROOM_LABELS, BEDROOMS, build_tables, looks_ok, year_from_filename
 
 st.set_page_config(page_title="Canada's rental market", page_icon="🎈", layout="wide")
@@ -98,12 +98,6 @@ def poster_page():
         st.caption("📌 Not in the west-to-east list in balloons.py yet: " + ", ".join(unplaced))
 
 
-def guide_page():
-    """How to read a balloon: one measure at a time, with real cities from the latest year."""
-    st.html("<style>[data-testid='stMainBlockContainer'] { padding-top: 3.5rem; }</style>")
-    st.iframe(guide_html(*years[max(years)], max(years)), height="content")
-
-
 def dig_page():
     """Second page: rankings, bedrooms and the cleaned table, for one year."""
     st.subheader("🔍 Dig deeper")
@@ -135,5 +129,4 @@ def dig_page():
 
 # two pages in the top bar: the poster first, the details on their own page
 st.navigation([st.Page(poster_page, title="Balloons", icon="🎈", default=True),
-               st.Page(guide_page, title="How to read the balloons", icon="❓", url_path="how-to-read"),
                st.Page(dig_page, title="Dig deeper", icon="🔍")], position="top").run()
