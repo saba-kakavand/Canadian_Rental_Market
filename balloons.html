@@ -21,6 +21,7 @@
   .sway { transform-box: view-box; animation: sway 4s ease-in-out infinite alternate; }
   @keyframes sway { from { transform: rotate(calc(-1deg * var(--sway))); } to { transform: rotate(calc(1deg * var(--sway))); } }
   @media (prefers-reduced-motion: reduce) { .sway { animation: none; } }
+  #chart.focus .sway { animation-play-state: paused; }   /* balloons hold still while you read one */
   .city { cursor: pointer; transition: opacity .2s; }
   #chart.focus .city { opacity: .15; }
   #chart.focus .city.on { opacity: 1; }
@@ -67,7 +68,7 @@
   <h1>A data story of Canada's rental market</h1>
   <div class="caps" id="subtitle"></div>
   <div class="years" id="track"><div id="knob"></div></div>
-  <p class="hint">One balloon per city, from west to east. Drag the time line, then hover a balloon or a name to read its story.</p>
+  <p class="hint">One balloon per city, from west to east. Drag the time line, then hover or click a balloon to read its story.</p>
 </header>
 <svg id="chart" viewBox="0 0 1440 800"></svg>
 <div class="stats" id="stats"></div>
@@ -266,21 +267,27 @@ function drawBalloons(looks, still) {
   });
 }
 
+let pinned = null;                                     // a clicked city keeps its card open
+function unfocus() {
+  chart.classList.remove("focus"); chart.querySelectorAll(".on").forEach(el => el.classList.remove("on"));
+  tip.style.opacity = 0;
+}
+document.addEventListener("click", e => { if (pinned && !e.target.closest(".city")) { pinned = null; unfocus(); } });
 function hover(balloon, name, c) {
+  const show = () => {
+    unfocus(); chart.classList.add("focus"); balloon.classList.add("on"); name.classList.add("on");
+    tip.innerHTML = story(c); tip.style.opacity = 1;
+  };
   [balloon, name].forEach(el => {
-    el.onmouseenter = () => {
-      chart.classList.add("focus"); balloon.classList.add("on"); name.classList.add("on");
-      tip.innerHTML = story(c); tip.style.opacity = 1;
-    };
+    el.onmouseenter = () => { if (!pinned) show(); };
+    el.onclick = e => { pinned = balloon; show(); el.onmousemove(e); };
     el.onmousemove = e => {
+      if (pinned && pinned !== balloon) return;
       const below = e.pageY + 16 + tip.offsetHeight < document.body.scrollHeight;
-      tip.style.left = Math.min(e.pageX + 16, innerWidth - 310) + "px";
+      tip.style.left = Math.min(e.pageX + 16, innerWidth - 324) + "px";
       tip.style.top = (below ? e.pageY + 16 : e.pageY - tip.offsetHeight - 12) + "px";
     };
-    el.onmouseleave = () => {
-      chart.classList.remove("focus"); balloon.classList.remove("on"); name.classList.remove("on");
-      tip.style.opacity = 0;
-    };
+    el.onmouseleave = () => { if (!pinned) unfocus(); };
   });
 }
 
@@ -413,7 +420,7 @@ function looksOf(y) { return Object.fromEntries(order.map(p => [p.name, look(p.n
 // ---- switching years: balloons float to their new height and size
 let busy = false, wanted = year;
 function setYear(next) {
-  wanted = next;
+  wanted = next; pinned = null; unfocus();
   if (busy || next === year) return;
   busy = true;
   const from = looksOf(year), to = looksOf(next);
