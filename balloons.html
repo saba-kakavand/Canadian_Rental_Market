@@ -329,7 +329,7 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16) {
   if (examples.length) add(legend, "line", {x1: LX - 85, x2: LX + 85, y1: G, y2: G, stroke: "#b8d1e5"});
 }
 function drawLegend() {
-  const canada = yearData(year).canada, ringR = ringOf(year);
+  const ringR = ringOf(year);
   legend.replaceChildren();
   add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 790, stroke: NAVY, "stroke-opacity": .5});
   key(28, "BALLOON", ["a city"], [{label: "", balloon: {r: 22, y: 110, bandLines: 2, wobble: 3}}], 105);
