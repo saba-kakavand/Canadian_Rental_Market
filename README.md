@@ -38,7 +38,7 @@ October 2025:
 | Size | vacancy rate (all sizes) | dashed outline = Canada's vacancy; bigger than the outline = more empty homes than Canada |
 | Colour | average 2-bedroom rent (CMHC) | $500 steps, matched to the swatches in the legend |
 | Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (2-bedrooms) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
-| String and sway | stability: change in the 2-bedroom rent increase vs. the year before | the bigger the change, the wavier the string and the more the balloon sways: 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend. A dashed string means there's no data for last year's rise, so there's nothing to compare |
+| String and sway | stability: change in the 2-bedroom rent increase vs. the year before | the bigger the change, the deeper the string's waves (every string has the same smooth rhythm) and the more the balloon sways: 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend. A dashed string means there's no data for last year's rise, so there's nothing to compare |
 
 The legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data.
 
