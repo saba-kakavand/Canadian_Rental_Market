@@ -55,7 +55,7 @@
   body.intro #poster, body.intro #stats, body.intro .years, body.intro .hint { opacity: 0; pointer-events: none; }
   #house { cursor: pointer; }
   /* the tour after the intro: a card explains one measure while two real balloons light up */
-  body.touring #legend .num { display: inline; }
+  #legend .num { display: none; } body.touring #legend .num { display: inline; }   /* numbers only during the tour */
   #tour h2 .n { display: inline-block; width: 30px; height: 30px; line-height: 30px; border-radius: 50%; background: var(--navy);
                 color: #fff; font-size: 17px; text-align: center; vertical-align: 3px; margin-right: 8px; }
   /* the tour card: one fixed square for every step, buttons at the bottom */
