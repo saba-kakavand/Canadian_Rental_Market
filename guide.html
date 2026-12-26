@@ -110,7 +110,6 @@ function balloon(parent, x, b) {
   const {y, r} = b, shape = `M ${x} ${y - 1.1 * r} C ${x + .62 * r} ${y - 1.1 * r}, ${x + r} ${y - .68 * r}, ${x + r} ${y - .15 * r}
     C ${x + r} ${y + .45 * r}, ${x + .45 * r} ${y + .92 * r}, ${x} ${y + r} C ${x - .45 * r} ${y + .92 * r}, ${x - r} ${y + .45 * r}, ${x - r} ${y - .15 * r}
     C ${x - r} ${y - .68 * r}, ${x - .62 * r} ${y - 1.1 * r}, ${x} ${y - 1.1 * r} Z`;
-  if (b.ring) add(parent, "circle", {cx: x, cy: y - .05 * b.ring, r: b.ring, fill: "none", stroke: NAVY, "stroke-dasharray": "5 4", "stroke-opacity": .6});
   add(parent, "path", {d: shape, fill: b.color, stroke: "rgba(29,43,74,.25)"});
   if (b.bands) {                                             // diagonal lines in the top-right corner
     const id = "c" + (++clip), g = add(parent, "g", {"clip-path": `url(#${id})`});
@@ -120,6 +119,7 @@ function balloon(parent, x, b) {
       add(g, "line", {x1: x + d - r * .9, y1: y - r * 1.2, x2: x + d + r * .3, y2: y, stroke: NAVY, "stroke-width": Math.max(3, r * .09)});
     }
   }
+  if (b.ring) add(parent, "circle", {cx: x, cy: y - .05 * b.ring, r: b.ring, fill: "none", stroke: NAVY, "stroke-dasharray": "5 4", "stroke-opacity": .6});   // on top, so it shows even when the balloon is bigger
   add(parent, "ellipse", {cx: x - r * .4, cy: y - r * .5, rx: r * .13, ry: r * .22, fill: "#fff", opacity: .45, transform: `rotate(-25 ${x - r * .4} ${y - r * .5})`});
 }
 
