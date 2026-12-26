@@ -8,7 +8,9 @@
   /* two fonts for the whole page, the same as the Streamlit theme: Inter, and a typewriter-style mono for notes */
   :root { --sky: #d6e9f6; --navy: #1d2b4a; --muted: #56697f; --line: #b3cde2;
           --sans: Inter, sans-serif; --mono: 'IBM Plex Mono', monospace; }
-  body { margin: 0; position: relative; background: var(--sky); color: var(--navy); font-family: var(--sans); }
+  body { margin: 0; position: relative; background: var(--sky); color: var(--navy); font-family: var(--sans);
+         height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  #chart { flex: 1 1 0; min-height: 0; margin: 0 auto; }   /* sized by fitChart() to fill the space left */
   .caps { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
   header { text-align: center; padding: 26px 0 4px; }
   h1 { font: 700 34px var(--sans); margin: 0 0 3px; }
@@ -48,8 +50,6 @@
   body.intro #poster, body.intro #stats, body.intro .years, body.intro .hint { opacity: 0; pointer-events: none; }
   #house { cursor: pointer; }
   /* the tour after the intro: a card explains one measure while two real balloons light up */
-  #howto { font: 600 12px var(--mono); color: #fff; background: var(--navy); border: 1.5px solid var(--navy);
-           border-radius: 999px; padding: 3px 12px; margin-left: 8px; cursor: pointer; }
   #tour { position: absolute; display: none; width: 400px; box-sizing: border-box; transition: left .35s ease; transform: translateX(-50%); background: #fff; border-radius: 18px;
           padding: 18px 26px; box-shadow: 0 12px 34px rgba(29,43,74,.22); font: 16px/1.5 var(--sans); z-index: 5; }
   #tour h2 { font: 700 26px var(--sans); margin: 2px 0 6px; }
@@ -79,6 +79,11 @@
   #tip .sizes { width: 100%; border-collapse: collapse; margin-top: 4px; }
   #tip .sizes td { text-align: center; font-size: 11px; color: var(--muted); }
   #tip .sizes b { display: block; color: var(--navy); font-size: 14px; }
+  /* short screens (laptops): a tighter header and smaller numbers, so the chart keeps more room */
+  @media (max-height: 780px) {
+    header { padding-top: 12px; } h1 { font-size: 28px; } .years { margin-top: 8px; } .hint { margin-top: 2px; }
+    .stats b { font-size: 22px; } .stats div { padding-top: 4px; }
+  }
 </style>
 </head>
 <body class="intro">
@@ -87,7 +92,7 @@
   <h1>A data story of Canada's rental market</h1>
   <div class="caps" id="subtitle"></div>
   <div class="years" id="track"><div id="knob"></div></div>
-  <p class="hint">One balloon per city, from west to east. Drag the time line, then hover or click a balloon to read its story. <button id="howto">❓ How to read a balloon</button></p>
+  <p class="hint">One balloon per city, from west to east. Drag the time line, then hover or click a balloon to read its story.</p>
 </header>
 <svg id="chart" viewBox="0 0 1440 800"></svg>
 <div class="stats" id="stats"></div>
@@ -96,6 +101,15 @@
 
 <script>
 const DATA = __DATA__;
+// make the chart as big as fits between the header and the numbers, keeping its shape (1440 x 800)
+function fitChart() {
+  const chart = document.getElementById("chart"), used = [...document.body.children]
+    .filter(el => el !== chart && getComputedStyle(el).position !== "absolute" && el.tagName !== "SCRIPT")
+    .reduce((sum, el) => sum + el.offsetHeight, 0);
+  const h = Math.max(300, innerHeight - used - 8), w = Math.min(innerWidth, h * 1440 / 800);
+  chart.style.width = w + "px"; chart.style.height = w * 800 / 1440 + "px"; chart.style.flex = "none";
+}
+addEventListener("resize", fitChart);
 
 // ---- settings
 const W = 1440, LEFT = 290, RIGHT = 80, TOP = 120, GROUND = 550;   // legend column on the left, callouts on top
@@ -311,7 +325,7 @@ function hover(balloon, name, c) {
       if (touring || (pinned && pinned !== balloon)) return;
       const below = e.pageY + 16 + tip.offsetHeight < document.body.scrollHeight;
       tip.style.left = Math.min(e.pageX + 16, innerWidth - 324) + "px";
-      tip.style.top = (below ? e.pageY + 16 : e.pageY - tip.offsetHeight - 12) + "px";
+      tip.style.top = Math.max(4, Math.min(innerHeight - tip.offsetHeight - 4, below ? e.pageY + 16 : e.pageY - tip.offsetHeight - 12)) + "px";
     };
     el.onmouseleave = () => { if (!pinned && !touring) unfocus(); };
   });
@@ -571,7 +585,6 @@ function startTour() {
   tourCard.style.display = "block";
   showStep(0);
 }
-document.getElementById("howto").onclick = startTour;
 document.addEventListener("keydown", e => {
   if (!touring) return;
   if (e.key === "ArrowRight" && tourStep < TOUR.length - 1) showStep(tourStep + 1);
@@ -674,6 +687,7 @@ function intro() {
     });
   };
 }
+fitChart();
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
   document.body.classList.remove("intro"); drawBalloons(looksOf(year), false);
 } else {

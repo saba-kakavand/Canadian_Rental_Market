@@ -91,7 +91,9 @@ for year, content in read_files().items():
 
 def poster_page():
     """The first page: only the poster (it opens on the latest year; its time line switches years)."""
-    st.html("<style>[data-testid='stMainBlockContainer'] { padding-top: 3.5rem; }</style>")  # title closer to the top
+    # the poster fills exactly one screen: no scrolling (the iframe takes the window height minus the top bar)
+    st.html("<style>[data-testid='stMainBlockContainer'] { padding: 3.5rem 1rem 0; }"
+            " [data-testid='stMainBlockContainer'] iframe { height: calc(100vh - 3.5rem - 12px) !important; }</style>")
     st.iframe(balloon_html(years, max(years)), height="content")
     unplaced = sorted({name for c, _ in years.values() for name in unplaced_cities(c)})
     if unplaced:
@@ -133,7 +135,11 @@ def dig_page():
         st.download_button("⬇️ Download CSV", cities.to_csv(index=False), f"rent_by_city_{year}.csv", "text/csv")
 
 
-# two pages in the top bar: the poster first, the details on their own page
+# the "how to read" link stands out in the top bar: a big dark pill
+st.html("""<style>a[data-testid='stTopNavLink'][href$='how-to-read'] { background: #1d2b4a; border-radius: 999px; padding: 6px 18px; }
+a[data-testid='stTopNavLink'][href$='how-to-read'] * { color: #fff !important; font-size: 17px; font-weight: 700; }</style>""")
+
+# three pages in the top bar: the poster, the details, and how to read a balloon
 st.navigation([st.Page(poster_page, title="Balloons", icon="🎈", default=True),
-               st.Page(guide_page, title="How to read the balloons", icon="❓", url_path="how-to-read"),
-               st.Page(dig_page, title="Dig deeper", icon="🔍")], position="top").run()
+               st.Page(dig_page, title="Dig deeper", icon="🔍"),
+               st.Page(guide_page, title="How to read the balloons", icon="❓", url_path="how-to-read")], position="top").run()
