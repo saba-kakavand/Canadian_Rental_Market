@@ -55,8 +55,9 @@
   body.intro #poster, body.intro #stats, body.intro .years, body.intro .hint { opacity: 0; pointer-events: none; }
   #house { cursor: pointer; }
   /* the tour after the intro: a card explains one measure while two real balloons light up */
-  #legend [data-key] { transition: opacity .3s, filter .4s; }
-  body:not(.touring) #legend [data-key]:not([data-key="COLOUR"]) { filter: grayscale(1); }
+  #legend [data-key] { transition: opacity .3s; }
+  /* after the tour the legend steps back (like the other balloons when you hover one); point at it to read it */
+  #legend { transition: opacity .3s; } body:not(.touring):not(.intro) #legend { opacity: .4; } body:not(.touring) #legend:hover { opacity: 1; }
   #legend .num { display: none; } body.touring #legend .num { display: inline; }   /* numbers only during the tour */
   #tour h2 .n { display: inline-block; width: 30px; height: 30px; line-height: 30px; border-radius: 50%; background: var(--navy);
                 color: #fff; font-size: 17px; text-align: center; vertical-align: 3px; margin-right: 8px; }
