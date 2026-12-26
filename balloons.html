@@ -381,7 +381,7 @@ function drawExtras() {
     const y = yOf(canada.change);
     add(extras, "line", {x1: LEFT, x2: axisX - 6, y1: y, y2: y, stroke: ORANGE, "stroke-dasharray": "6 5"});
     add(extras, "text", {x: axisX - 10, y: y - 6, "font-size": 11, fill: ORANGE, "font-weight": 600,
-                         "text-anchor": "end", class: "mono"}, "CANADA " + pct(canada.change));
+                         "text-anchor": "end", class: "mono"}, "CANADA AVERAGE " + pct(canada.change));
   }
   // callouts: the clearest stories of the year, in boxes above the balloons
   const shown = cities.filter(c => c.change !== null && xOf[c.name] !== undefined), used = new Set();
@@ -497,10 +497,10 @@ const stripes = v => { const n = bandOf(v); return n === 1 ? "1 stripe" : (n || 
 const TOUR = [  // [legend key, title, data field, number format, the rule, what the lowest means, what the highest means, tip]
   ["HEIGHT", "Height", "change", v => pct(v), "The <b>higher</b> the balloon, the more the rent went up in one year.",
    () => "low balloon: small rise", () => "high balloon: big rise",
-   () => "The red dashed line is Canada. Above it = rent rose faster than in Canada."],
+   () => "The red dashed line is the Canadian average. Above it = rent rose faster than the Canadian average."],
   ["SIZE", "Size", "vacancy", v => v.toFixed(1) + "% empty", "The <b>bigger</b> the balloon, the more homes are empty (the vacancy rate).",
    () => "small: few empty homes", () => "big: many empty homes",
-   () => "The dashed ring is Canada's average. Bigger than its ring = more empty homes than Canada."],
+   () => "The dashed ring is Canada's average. Bigger than its ring = more empty homes than the Canadian average."],
   ["BAND", "Band", "premium", v => pct(v), `The <b>more stripes</b>, the more new tenants pay than people who stayed. 1 stripe = ${BAND_STEP}% more.`,
    v => stripes(v) + ": new tenants pay little extra", v => stripes(v) + ": new tenants pay much more",
    () => "More stripes = moving to a new home costs you more."],
