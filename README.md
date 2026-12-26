@@ -2,7 +2,7 @@
 
 A Streamlit dashboard of CMHC's *Rental Market Survey* for 43 Canadian cities, from 2022 to 2026. Each city is a balloon that shows five numbers, and hovering it shows that city's story.
 
-I got the idea from the house in *Up*: every city carries its rent around, and how steady that rent is decides whether people can stay put. My neighbours moved because of rent increases, so in cities where the rent rise jumps around from year to year, the balloon wobbles: its string gets wavier and it sways more.
+This was my Data Visualization Society mentorship project. After a big rent increase, I watched my neighbours move out one by one, and I wanted to know what is really happening in the rent market. My first charts were clear but single-purpose, and I wanted to *feel* the data. Rent should mean home and stability, but it is often unpredictable. I had been making lollipop charts, and when I turned one upright it looked like a balloon: it can inflate when many homes are empty, change colour with the rent, rise with the rent increase, and wobble when the rise jumps around from year to year (its string gets wavier and it sways more).
 
 The poster opens with a house packed with balloons. Click it and it bursts, and the balloons fly out to their cities. Drag the dot along the time line at the top to move between 2022 and 2026, and the balloons float to their new height.
 
@@ -127,3 +127,7 @@ Canada Mortgage and Housing Corporation (CMHC), *Rental Market Survey, Canada*. 
 When I was checking the data I found myself lost in numbers. My first charts in the [notebook](notebooks/cmhc_analysis.ipynb) were the usual ones: a lollipop for ranking, a boxplot for distribution and a scatter plot for correlation. They answered questions, but they didn't give me a feeling for what is happening in the rent market. So I sketched a chart where each city is a balloon: colour for rent, size for vacancy, height for the rent rise and a wavy string for stability.
 
 ![My first sketch](docs/sketch.png)
+
+## Thanks
+
+To my mentor, Vishnuvardhan Reddy Kaithapuram, for helping me shape this from rough sketches into a working app, and to Juan Duran for testing the dashboard word by word.
