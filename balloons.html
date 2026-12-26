@@ -373,17 +373,16 @@ function drawLegend() {
   const ringR = ringOf(year);
   legend.replaceChildren();
   add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 790, stroke: NAVY, "stroke-opacity": .5});
-  key(24, "BALLOON", ["a city"], [{label: "", balloon: {r: 16, bandLines: 2, wobble: 3}}], 62, 20);
-  key(150, "HEIGHT", ["rent rise in one year.", "higher = bigger rise"],
+  key(30, "HEIGHT", ["rent rise in one year.", "higher = bigger rise"],
       [0, 3, 6].map((v, i) => ({label: (v ? "+" : "") + v + "%", lift: 4 + i * 20, balloon: {r: 9}})), 62, 16, 1);
-  key(290, "SIZE", ["share of empty homes.", "dashed circle = average"],
+  key(185, "SIZE", ["share of empty homes.", "dashed circle = average"],
       [1, 3, 6].map(v => ({label: v + "%", balloon: {r: radius(v), ringR}})), 54, 16, 2);
-  key(418, "COLOUR", ["average 2-bed rent.", "higher rent = darker"],
+  key(332, "COLOUR", ["average 2-bed rent.", "higher rent = darker"],
       Array.from({length: bins}, (_, i) => ({label: bins > 4 && i % 2 ? "" : moneyK(rentFloor + i * step),
                                              balloon: {color: binColor(i), r: 9}})), 34, 16, 3);
-  key(526, "STRIPES", ["new tenants pay more", "than people who stayed.", `1 stripe = ${BAND_STEP}% more`],
+  key(460, "STRIPES", ["new tenants pay more", "than people who stayed.", `1 stripe = ${BAND_STEP}% more`],
       [10, 20, 30].map(p => ({label: p + "%", balloon: {r: 14, bandLines: bandOf(p)}})), 50, 16, 4);
-  key(662, "STRING & SWAY", ["rent rise: this year vs. last", "(5% → 7% = 2 pts).", "bigger change = wavier, sways"],
+  key(615, "STRING & SWAY", ["rent rise: this year vs. last", "(5% → 7% = 2 pts).", "bigger change = wavier, sways"],
       [0, 2, 4].map(p => ({label: p ? p + " pts" : "0", sway: swayOf(p), balloon: {r: 9, wobble: wobbleOf(p)}}))
         .concat({label: "no data", balloon: {r: 9, noSwing: true}}), 58, 40, 5);
 }
