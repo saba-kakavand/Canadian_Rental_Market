@@ -103,7 +103,7 @@
   <div class="years" id="track"><div id="knob"></div><span class="num">6</span></div>
   <p class="hint">One balloon per city, from west to east. Drag the time line to pick a year, then hover or click a balloon to read its story.</p>
 </header>
-<svg id="chart" viewBox="0 0 1440 720"></svg>
+<svg id="chart" viewBox="0 0 1440 640"></svg>
 <div class="stats" id="stats"></div>
 <div id="tip"></div>
 <div id="tour"></div>
@@ -112,7 +112,7 @@
 const DATA = __DATA__;
 
 // ---- settings
-const W = 1440, LEFT = 290, RIGHT = 80, TOP = 110, GROUND = 490;   // legend column on the left, callouts on top
+const W = 1440, LEFT = 290, RIGHT = 80, TOP = 110, GROUND = 460;   // legend column on the left, callouts on top
 const RENT_COLORS = ["#f5d9b8", "#e2794f", "#8c2b3a"];   // cheap -> expensive
 const RENT_STEPS = [100, 200, 250, 500, 1000];            // colour step choices, in $
 const NAVY = "#1d2b4a", ORANGE = "#c8553d", MUTED = "#56697f", GREY = "#c4d3df";
@@ -237,7 +237,7 @@ const chart = document.getElementById("chart"), tip = document.getElementById("t
 const poster = add(chart, "g", {id: "poster"});          // hidden during the intro
 const base = add(poster, "g"), legend = add(poster, "g", {id: "legend"}), names = add(poster, "g"), extras = add(poster, "g");
 const balloons = add(chart, "g");                        // drawn on its own so the intro can fly them in
-const NAMES_Y = GROUND + 8, STRIP_Y = GROUND + 158;
+const NAMES_Y = GROUND + 8, STRIP_Y = GROUND + 124;   // the strip sits right under the longest city name
 add(base, "line", {x1: LEFT, x2: W - RIGHT, y1: GROUND, y2: GROUND, stroke: "#9dbad1"});
 
 // province strip
@@ -271,10 +271,10 @@ add(base, "text", {x: axisX + 30, y: midY, "font-size": 11, fill: MUTED, "text-a
 const label = {};
 order.forEach(place => {
   const x = xOf[place.name], big = BIG_CITIES.includes(place.name);
-  const name = shortName(place.name), size = big ? 11.5 : 10;
+  const name = shortName(place.name).replace(/ \((ON|QC)\)$/, ""), size = big ? 11.5 : 10;   // the province strip already says ON or QC
   label[place.name] = add(names, "text", {
     x: x + 3.5, y: NAMES_Y, "text-anchor": "end", transform: `rotate(-90 ${x + 3.5} ${NAMES_Y})`,
-    "font-size": name.length > 22 ? size * 22 / name.length : size,   // long names get a smaller font
+    "font-size": name.length > 20 ? size * 20 / name.length : size,   // long names get a smaller font
     "font-weight": big ? 700 : 400, class: "city", fill: big ? NAVY : MUTED}, name);
 });
 
@@ -382,7 +382,7 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16, num = 0) 
 function drawLegend() {
   const ringR = ringOf(year);
   legend.replaceChildren();
-  add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 650, stroke: NAVY, "stroke-opacity": .5});
+  add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 630, stroke: NAVY, "stroke-opacity": .5});
   key(24, "HEIGHT", ["higher = bigger rent rise"],
       [0, 3, 6].map((v, i) => ({label: (v ? "+" : "") + v + "%", lift: 4 + i * 20, balloon: {r: 9}})), 62, 16, 1);
   key(158, "SIZE", ["bigger = more empty homes"],
