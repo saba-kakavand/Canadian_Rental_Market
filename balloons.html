@@ -103,7 +103,7 @@
   <div class="years" id="track"><div id="knob"></div><span class="num">6</span></div>
   <p class="hint">One balloon per city, from west to east. Drag the time line to pick a year, then hover or click a balloon to read its story.</p>
 </header>
-<svg id="chart" viewBox="0 0 1440 800"></svg>
+<svg id="chart" viewBox="0 0 1440 720"></svg>
 <div class="stats" id="stats"></div>
 <div id="tip"></div>
 <div id="tour"></div>
@@ -112,7 +112,7 @@
 const DATA = __DATA__;
 
 // ---- settings
-const W = 1440, LEFT = 290, RIGHT = 80, TOP = 120, GROUND = 550;   // legend column on the left, callouts on top
+const W = 1440, LEFT = 290, RIGHT = 80, TOP = 110, GROUND = 490;   // legend column on the left, callouts on top
 const RENT_COLORS = ["#f5d9b8", "#e2794f", "#8c2b3a"];   // cheap -> expensive
 const RENT_STEPS = [100, 200, 250, 500, 1000];            // colour step choices, in $
 const NAVY = "#1d2b4a", ORANGE = "#c8553d", MUTED = "#56697f", GREY = "#c4d3df";
@@ -378,20 +378,21 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16, num = 0) 
     add(n, "text", {x: LX - 97, y: G + 4, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#fff", style: "stroke: none"}, num);
   }
 }
+// one short line per part: the tour and the hover card explain the rest
 function drawLegend() {
   const ringR = ringOf(year);
   legend.replaceChildren();
-  add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 790, stroke: NAVY, "stroke-opacity": .5});
-  key(30, "HEIGHT", ["rent rise in one year.", "higher = bigger rise"],
+  add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 650, stroke: NAVY, "stroke-opacity": .5});
+  key(24, "HEIGHT", ["higher = bigger rent rise"],
       [0, 3, 6].map((v, i) => ({label: (v ? "+" : "") + v + "%", lift: 4 + i * 20, balloon: {r: 9}})), 62, 16, 1);
-  key(185, "SIZE", ["share of empty homes.", "dashed circle = average"],
+  key(158, "SIZE", ["bigger = more empty homes"],
       [1, 3, 6].map(v => ({label: v + "%", balloon: {r: radius(v), ringR}})), 54, 16, 2);
-  key(332, "COLOUR", ["average 2-bed rent.", "higher rent = darker"],
+  key(286, "COLOUR", ["darker = higher rent"],
       Array.from({length: bins}, (_, i) => ({label: bins > 4 && i % 2 ? "" : moneyK(rentFloor + i * step),
                                              balloon: {color: binColor(i), r: 9}})), 34, 16, 3);
-  key(460, "STRIPES", ["new tenants pay more", "than people who stayed.", `1 stripe = ${BAND_STEP}% more`],
+  key(392, "STRIPES", [`1 stripe = new tenants +${BAND_STEP}%`],
       [10, 20, 30].map(p => ({label: p + "%", balloon: {r: 14, bandLines: bandOf(p)}})), 50, 16, 4);
-  key(615, "STRING & SWAY", ["rent rise: this year vs. last", "(5% → 7% = 2 pts).", "bigger change = wavier, sways"],
+  key(518, "STRING & SWAY", ["wavier = rise changed more"],
       [0, 2, 4].map(p => ({label: p ? p + " pts" : "0", sway: swayOf(p), balloon: {r: 9, wobble: wobbleOf(p)}}))
         .concat({label: "no data", balloon: {r: 9, noSwing: true}}), 58, 40, 5);
 }
