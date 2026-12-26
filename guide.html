@@ -8,7 +8,8 @@
 <style>
   :root { --sky: #d6e9f6; --navy: #1d2b4a; --muted: #56697f; --line: #b3cde2;
           --sans: Inter, sans-serif; --mono: 'IBM Plex Mono', monospace; }
-  body { margin: 0; position: relative; background: var(--sky); color: var(--navy); font-family: var(--sans); overflow: hidden; }
+  html, body { background: transparent; }   /* the sky gradient comes from the app page behind */
+  body { margin: 0; position: relative; color: var(--navy); font-family: var(--sans); overflow: hidden; }
   header { text-align: center; padding: 26px 0 0; }
   h1 { font: 700 34px var(--sans); margin: 0 0 3px; }
   .caps { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }

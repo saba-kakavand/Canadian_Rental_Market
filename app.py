@@ -134,6 +134,9 @@ def dig_page():
 
 
 # top bar: bigger text for all three pages; "how to read" is a dark pill with a red question mark
+# sky gradient: a little darker at the top of the screen, fading slowly to light blue
+st.html("""<style>[data-testid='stApp'] { background: linear-gradient(180deg, #b6d3eb 0%, #d6e9f6 55%, #e3f0f9 100%) fixed; }
+[data-testid='stHeader'] { background: #b6d3eb; }</style>""")
 st.html("""<style>a[data-testid='stTopNavLink'] * { font-size: 19px !important; }
 a[data-testid='stTopNavLink'][href$='how-to-read'] { background: #1d2b4a; border-radius: 999px; padding: 2px 16px; }
 a[data-testid='stTopNavLink'][href$='how-to-read'] * { color: #fff !important; }
