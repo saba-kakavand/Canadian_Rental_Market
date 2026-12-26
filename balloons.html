@@ -395,8 +395,8 @@ function drawExtras() {
   extras.replaceChildren();
   if (canada.change !== null) {
     const y = yOf(canada.change);
-    add(extras, "line", {x1: LEFT, x2: axisX - 6, y1: y, y2: y, stroke: ORANGE, "stroke-dasharray": "6 5"});
-    add(extras, "text", {x: axisX - 10, y: y - 6, "font-size": 11, fill: ORANGE, "font-weight": 600,
+    add(extras, "line", {x1: LEFT, x2: axisX - 6, y1: y, y2: y, stroke: ORANGE, "stroke-dasharray": "6 5", "data-avg": 1});
+    add(extras, "text", {x: axisX - 10, y: y - 6, "font-size": 11, fill: ORANGE, "font-weight": 600, "data-avg": 1,
                          "text-anchor": "end", class: "mono"}, "CANADA AVERAGE " + pct(canada.change));
   }
   // callouts: the clearest stories of the year, in boxes above the balloons
@@ -536,7 +536,8 @@ let tourStep = 0;
 function endTour() {
   if (!touring) return;
   touring = false; document.body.classList.remove("touring", "years-step"); tourCard.style.display = "none"; tags.replaceChildren(); unfocus();
-  extras.style.opacity = 1; legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = 1);
+  extras.style.opacity = 1; [...extras.children].forEach(el => el.style.opacity = "");
+  legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = 1);
 }
 function showStep(i) {
   tourStep = i;
@@ -570,7 +571,9 @@ function showStep(i) {
   unfocus(); chart.classList.add("focus");                 // light up the two cities, dim the rest
   [lo, hi].forEach(c => { balloonEl[c.name].classList.add("on"); label[c.name].classList.add("on"); });
   legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = k.dataset.key === keyName ? 1 : .2);
-  extras.style.opacity = i === 0 ? 1 : .15;               // the Canada line matters for height
+  // only the Canada line stays bright, and only for height; the callout boxes fade like everything else
+  extras.style.opacity = 1;
+  [...extras.children].forEach(el => el.style.opacity = i === 0 && el.dataset.avg ? 1 : .12);
   tags.replaceChildren();                                  // a tag above each lit balloon: its city and number
   [[lo, "#3e7fae"], [hi, "#c8553d"]].forEach(([c, color]) => {
     const {x, y, w} = tag(c), text = `${c.name} ${fmt(c[field])}`, b = {x};
