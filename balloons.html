@@ -33,7 +33,7 @@
   .side .num, #legend .num { display: none; } body.touring .side .num { display: inline-block; }
   .side .num { width: 18px; height: 18px; line-height: 18px; border-radius: 50%; background: var(--navy); color: #fff; text-align: center; margin-right: 5px; letter-spacing: 0; font-weight: 700; }
   body.touring .side { opacity: .25; } body.touring.years-step .side { opacity: 1; background: #fff; }
-  .stats { width: 150px; flex: none; display: flex; flex-direction: column; gap: 22px; padding: 70px 0 0 16px; border-left: 1px solid var(--line); transition: opacity .8s; }
+  .stats { width: 150px; flex: none; display: flex; flex-direction: column; gap: 22px; padding: 70px 0 0 16px; transition: opacity .8s; }
   .stats div { padding: 0; } .stats .caps { font-size: 10px; }
   .stats b { display: block; font: 700 28px var(--sans); }
   body.touring .stats { opacity: .25; } body.touring.years-step .stats { opacity: 1; }
@@ -365,11 +365,6 @@ function story(c) {
 const LX = 120, mid = RENT_COLORS[1];
 function key(y, title, lines, examples = [], groundGap = 0, lift = 16, num = 0) {
   const g = add(legend, "g", {"data-key": title, style: "transition: opacity .3s"});
-  if (num) {                                               // the tour's step number, left of the title
-    const n = add(g, "g", {class: "num"}), nx = LX - title.length * 4.2 - 16;
-    add(n, "circle", {cx: nx, cy: y - 4, r: 10, fill: NAVY});
-    add(n, "text", {x: nx, y: y, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#fff", style: "stroke: none"}, num);
-  }
   add(g, "text", {x: LX, y, "text-anchor": "middle", "font-size": 11, "font-weight": 600,
                        "letter-spacing": "1", fill: NAVY, class: "mono"}, title);
   lines.forEach((t, i) => add(g, "text", {x: LX, y: y + 15 + i * 13, "text-anchor": "middle",
@@ -384,11 +379,15 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16, num = 0) 
     add(g, "text", {x, y: G + 13, "text-anchor": "middle", "font-size": 10, fill: "#4b5e74", class: "mono"}, ex.label);
   });
   if (examples.length) add(g, "line", {x1: LX - 85, x2: LX + 85, y1: G, y2: G, stroke: "#b8d1e5"});
+  if (num) {                                               // the tour's step number, at the left end of the examples' base line
+    const n = add(g, "g", {class: "num"});
+    add(n, "circle", {cx: LX - 97, cy: G, r: 10, fill: NAVY});
+    add(n, "text", {x: LX - 97, y: G + 4, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#fff", style: "stroke: none"}, num);
+  }
 }
 function drawLegend() {
   const ringR = ringOf(year);
   legend.replaceChildren();
-  add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 790, stroke: NAVY, "stroke-opacity": .5});
   key(24, "BALLOON", ["a city"], [{label: "", balloon: {r: 16, bandLines: 2, wobble: 3}}], 62, 20);
   key(150, "HEIGHT", ["rent rise in one year.", "higher = bigger rise"],
       [0, 3, 6].map((v, i) => ({label: (v ? "+" : "") + v + "%", lift: 4 + i * 20, balloon: {r: 9}})), 62, 16, 1);
