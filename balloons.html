@@ -55,11 +55,13 @@
   body.intro #poster, body.intro #stats, body.intro .years, body.intro .hint { opacity: 0; pointer-events: none; }
   #house { cursor: pointer; }
   /* the tour after the intro: a card explains one measure while two real balloons light up */
+  #legend [data-key] { transition: opacity .3s, filter .4s; }
+  body:not(.touring) #legend [data-key]:not([data-key="COLOUR"]) { filter: grayscale(1); }
   #legend .num { display: none; } body.touring #legend .num { display: inline; }   /* numbers only during the tour */
   #tour h2 .n { display: inline-block; width: 30px; height: 30px; line-height: 30px; border-radius: 50%; background: var(--navy);
                 color: #fff; font-size: 17px; text-align: center; vertical-align: 3px; margin-right: 8px; }
   /* the tour card: one fixed square for every step, buttons at the bottom */
-  #tour { position: absolute; display: none; flex-direction: column; width: 400px; height: 384px; overflow: hidden; box-sizing: border-box; background: #fff; border-radius: 18px;
+  #tour { position: absolute; display: none; flex-direction: column; width: 410px; height: 410px; overflow: hidden; box-sizing: border-box; background: #fff; border-radius: 18px;
           padding: 18px 26px; box-shadow: 0 12px 34px rgba(29,43,74,.22); font: 15px/1.4 var(--sans); z-index: 5; }
   #tour h2 { font: 700 26px var(--sans); margin: 2px 0 6px; }
   #tour .rule { font-size: 17px; line-height: 1.4; margin: 0 0 8px; }
@@ -519,15 +521,13 @@ const TOUR = [  // [legend key, title, data field, number format, the rule, what
   ["COLOUR", "Colour", "rent", v => money(v), "The <b>higher the rent</b>, the <b>darker</b> the balloon (average rent of a 2-bedroom).",
    () => "light balloon: cheaper", () => "dark balloon: more expensive",
    cn => avg(cn.rent, v => `Canadian average: <b>${money(v)}</b> a month. Each shade is a $${step.toLocaleString("en-CA")} step (see the legend).`)],
-  ["STRIPES", "Stripes", "premium", v => pct(v), `The <b>more stripes</b>, the more new tenants pay than people who stayed. 1 stripe = ${BAND_STEP}% more.`,
+  ["STRIPES", "Stripes", "premium", v => pct(v), `The <b>more stripes</b>, the more new tenants pay than people who stayed. 1 stripe = ${BAND_STEP}% more: for example, +20% means someone who just moved in pays 20% more than a neighbour who stayed.`,
    v => stripes(v) + ": new tenants pay about the same", v => stripes(v) + ": new tenants pay a lot more",
-   cn => `Example: +20% = a new tenant pays 20% more than a neighbour who stayed in the same kind of apartment.` +
-         avg(cn.premium, v => ` Canadian average: <b>${pct(v)}</b>.`)],
-  ["STRING & SWAY", "String", "swing", v => v.toFixed(1) + " pts", "The <b>wavier</b> the string, the more this year's rent rise differs from last year's.",
-   (v, c) => `straight: ${pct(c.change_prev)} last year → ${pct(c.change)} now`,
-   (v, c) => `wavy: ${pct(c.change_prev)} last year → ${pct(c.change)} now`,
-   cn => `Example: 5% last year, 7% this year = 2 points. Wavier balloons also sway more.` +
-         avg(cn.swing, v => ` Canadian average: <b>${v.toFixed(1)} pts</b>.`)],
+   cn => avg(cn.premium, v => `Canadian average: <b>${pct(v)}</b>. Moving into a new apartment usually costs more than staying.`)],
+  ["STRING & SWAY", "String & sway", "swing", v => v.toFixed(1) + " pts", "The <b>wavier</b> the string and the <b>more the balloon sways</b>, the more this year's rent rise differs from last year's: for example, 5% last year and 7% this year = 2 points.",
+   (v, c) => `straight, still: ${pct(c.change_prev)} last year → ${pct(c.change)} now`,
+   (v, c) => `wavy, sways most: ${pct(c.change_prev)} last year → ${pct(c.change)} now`,
+   cn => avg(cn.swing, v => `Canadian average: <b>${v.toFixed(1)} pts</b>. A dotted string means no data for last year.`)],
 ];
 const LAST = TOUR.length;                                  // the last step: the time line and the numbers
 const tags = add(chart, "g");                              // name tags over the two lit balloons

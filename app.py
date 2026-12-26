@@ -133,11 +133,11 @@ def dig_page():
         st.download_button("⬇️ Download CSV", cities.to_csv(index=False), f"rent_by_city_{year}.csv", "text/csv")
 
 
-# the "how to read" link stands out in the top bar: a big dark pill
-st.html("""<style>a[data-testid='stTopNavLink'][href$='how-to-read'] { background: #1d2b4a; border-radius: 999px; padding: 6px 18px; }
-a[data-testid='stTopNavLink'][href$='how-to-read'] * { color: #fff !important; font-size: 17px; font-weight: 700; }</style>""")
+# the "how to read" link stands out in the top bar: a dark pill, same text size as the others
+st.html("""<style>a[data-testid='stTopNavLink'][href$='how-to-read'] { background: #1d2b4a; border-radius: 999px; padding: 2px 14px; }
+a[data-testid='stTopNavLink'][href$='how-to-read'] * { color: #fff !important; }</style>""")
 
 # three pages in the top bar: the poster, the details, and how to read a balloon
 st.navigation([st.Page(poster_page, title="Balloons", icon="🎈", default=True),
                st.Page(dig_page, title="Dig deeper", icon="🔍"),
-               st.Page(guide_page, title="How to read the balloons", icon="❓", url_path="how-to-read")], position="top").run()
+               st.Page(guide_page, title="How to read the balloons?", url_path="how-to-read")], position="top").run()
