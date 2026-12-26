@@ -4,7 +4,7 @@ A Streamlit dashboard of CMHC's *Rental Market Survey* for 43 Canadian cities, f
 
 I got the idea from the house in *Up*: every city carries its rent around, and how steady that rent is decides whether people can stay put. My neighbours moved because of rent increases, so in cities where the rent rise jumps around from year to year, the balloon wobbles: its string gets wavier and it sways more.
 
-The poster opens with a house packed with balloons. Click it and it bursts, and the balloons fly out to their cities. Drag the cursor along the time line at the top to move between 2022 and 2026, and the balloons float to their new height.
+The poster opens with a house packed with balloons. Click it and it bursts, and the balloons fly out to their cities. Drag the dot along the time line on the left to move between 2022 and 2026, and the balloons float to their new height.
 
 **Live app: [canadianrentalmarket.streamlit.app](https://canadianrentalmarket.streamlit.app/)**
 
@@ -37,7 +37,7 @@ October 2025:
 | Height | 2-bedroom rent change in one year | % axis on the right, dashed line = Canadian average |
 | Size | vacancy rate (all sizes) | dashed outline = Canada's vacancy; bigger than the outline = more empty homes than Canada |
 | Colour | average 2-bedroom rent (CMHC) | $500 steps, matched to the swatches in the legend |
-| Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (2-bedrooms) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
+| Stripes (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (2-bedrooms) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
 | String and sway | stability: change in the 2-bedroom rent increase vs. the year before | the bigger the change, the deeper the string's waves (every string has the same smooth rhythm) and the more the balloon sways: 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend. A dashed string means there's no data for last year's rise, so there's nothing to compare |
 
 After the house bursts, a short tour explains the five measures one at a time: each step lights up the lowest and highest city of the year and the matching part of the legend. The **How to read the balloons** page (the dark button at the end of the top bar) explains the same five measures any time, with a person holding two balloons.

@@ -27,41 +27,51 @@
   .city { cursor: pointer; transition: opacity .2s; }
   #chart.focus .city { opacity: .15; }
   #chart.focus .city.on { opacity: 1; }
-  .stats { display: flex; justify-content: center; gap: 70px; margin: 0 60px; padding-bottom: 4px; border-top: 1px solid var(--line); }
-  .stats div { text-align: center; padding-top: 10px; }
-  .stats b { display: block; font: 700 30px var(--sans); }
-  /* year bar: a time line with one stop per survey year */
-  /* time line: drag the cursor (or click a year) and the balloons follow */
-  .years { position: relative; width: 760px; height: 46px; margin: 16px auto 0; cursor: pointer; touch-action: none; user-select: none; }
-  .years::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; border-top: 2px solid var(--navy); opacity: .3; }
-  .years span { position: absolute; top: 24px; transform: translateX(-50%); font: 600 13px var(--mono); color: var(--muted); }
+  /* one row under the header: time line | chart | Canada numbers */
+  main { display: flex; justify-content: center; align-items: flex-start; gap: 8px; }
+  .side { width: 80px; flex: none; padding-top: 70px; display: flex; flex-direction: column; align-items: center; gap: 14px; transition: opacity .8s, background .3s; border-radius: 12px; }
+  .side .num, #legend .num { display: none; } body.touring .side .num { display: inline-block; }
+  .side .num { width: 18px; height: 18px; line-height: 18px; border-radius: 50%; background: var(--navy); color: #fff; text-align: center; margin-right: 5px; letter-spacing: 0; font-weight: 700; }
+  body.touring .side { opacity: .25; } body.touring.years-step .side { opacity: 1; background: #fff; }
+  .stats { width: 150px; flex: none; display: flex; flex-direction: column; gap: 22px; padding: 70px 0 0 16px; border-left: 1px solid var(--line); transition: opacity .8s; }
+  .stats div { padding: 0; } .stats .caps { font-size: 10px; }
+  .stats b { display: block; font: 700 28px var(--sans); }
+  body.touring .stats { opacity: .25; } body.touring.years-step .stats { opacity: 1; }
+  /* time line, standing up: drag the dot (or click a year) and the balloons follow */
+  .years { position: relative; width: 70px; height: 280px; cursor: pointer; touch-action: none; user-select: none; }
+  .years::before { content: ""; position: absolute; top: 0; bottom: 0; left: 14px; border-left: 2px solid var(--navy); opacity: .3; }
+  .years span { position: absolute; left: 32px; transform: translateY(-50%); font: 600 13px var(--mono); color: var(--muted); }
   .years span.on { color: var(--navy); }
-  .years span::before { content: ""; position: absolute; left: 50%; top: -15px; height: 8px; border-left: 2px solid var(--navy); opacity: .3; }
-  #knob { position: absolute; top: 4px; width: 18px; height: 18px; margin-left: -11px; border-radius: 50%;
+  .years span::before { content: ""; position: absolute; top: 50%; left: -22px; width: 8px; border-top: 2px solid var(--navy); opacity: .3; }
+  #knob { position: absolute; left: 4px; width: 18px; height: 18px; margin-top: -11px; border-radius: 50%;
           background: var(--navy); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(29,43,74,.3); cursor: grab; }
-  #knob.snap { transition: left .25s ease-out; }
+  #knob.snap { transition: top .25s ease-out; }
   /* clouds behind everything */
   #clouds { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
   #clouds svg { position: absolute; fill: #fff; opacity: .7; animation: drift 40s ease-in-out infinite alternate; }
   @keyframes drift { to { transform: translateX(60px); } }
   @media (prefers-reduced-motion: reduce) { #clouds svg { animation: none; } }
   /* intro: a house full of balloons; the rest of the poster stays hidden until it bursts */
-  #poster, #stats, .years, .hint { transition: opacity .8s; }
-  body.intro #poster, body.intro #stats, body.intro .years, body.intro .hint { opacity: 0; pointer-events: none; }
+  #poster, .hint { transition: opacity .8s; }
+  body.intro #poster, body.intro #stats, body.intro .side, body.intro .hint { opacity: 0; pointer-events: none; }
   #house { cursor: pointer; }
   /* the tour after the intro: a card explains one measure while two real balloons light up */
-  #tour { position: absolute; display: none; width: 400px; box-sizing: border-box; transition: left .35s ease; transform: translateX(-50%); background: #fff; border-radius: 18px;
-          padding: 18px 26px; box-shadow: 0 12px 34px rgba(29,43,74,.22); font: 16px/1.5 var(--sans); z-index: 5; }
+  body.touring #legend .num { display: inline; }
+  #tour h2 .n { display: inline-block; width: 30px; height: 30px; line-height: 30px; border-radius: 50%; background: var(--navy);
+                color: #fff; font-size: 17px; text-align: center; vertical-align: 3px; margin-right: 8px; }
+  /* the tour card: one fixed square for every step, buttons at the bottom */
+  #tour { position: absolute; display: none; flex-direction: column; width: 400px; height: 400px; overflow: hidden; box-sizing: border-box; background: #fff; border-radius: 18px;
+          padding: 18px 26px; box-shadow: 0 12px 34px rgba(29,43,74,.22); font: 15px/1.4 var(--sans); z-index: 5; }
   #tour h2 { font: 700 26px var(--sans); margin: 2px 0 6px; }
-  #tour .rule { font-size: 18px; margin: 0 0 10px; }
-  #tour .tip { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+  #tour .rule { font-size: 17px; line-height: 1.4; margin: 0 0 8px; }
+  #tour .tip { font-size: 13.5px; line-height: 1.45; color: var(--muted); margin: 8px 0 0; }
   /* one example per line: dot, city, number, what it means */
-  #tour .row { display: grid; grid-template-columns: 14px auto 1fr; gap: 4px 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid #e3eef7; }
+  #tour .row { display: grid; grid-template-columns: 14px auto 1fr; gap: 2px 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid #e3eef7; }
   #tour .row i { width: 11px; height: 11px; border-radius: 50%; align-self: center; }
   #tour .row.low i { background: #3e7fae; } #tour .row.high i { background: #c8553d; }
   #tour .row.low b { color: #3e7fae; } #tour .row.high b { color: #c8553d; }
   #tour .row .val { font-weight: 700; } #tour .row span:last-child { grid-column: 2 / 4; color: var(--muted); }
-  #tour nav { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  #tour nav { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 8px; }
   #tour nav span { flex: 1; text-align: center; }
   #tour button { font: 600 12px var(--mono); color: var(--navy); background: #fff; border: 1.5px solid var(--navy); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
   #tour button.go { background: var(--navy); color: #fff; }
@@ -81,8 +91,8 @@
   #tip .sizes b { display: block; color: var(--navy); font-size: 14px; }
   /* short screens (laptops): a tighter header and smaller numbers, so the chart keeps more room */
   @media (max-height: 780px) {
-    header { padding-top: 12px; } h1 { font-size: 28px; } .years { margin-top: 8px; } .hint { margin-top: 2px; }
-    .stats b { font-size: 22px; } .stats div { padding-top: 4px; }
+    header { padding-top: 12px; } h1 { font-size: 28px; } .hint { margin-top: 2px; }
+    .stats b { font-size: 22px; } .stats { gap: 14px; padding-top: 50px; } .side { padding-top: 50px; } .years { height: 220px; }
   }
 </style>
 </head>
@@ -91,11 +101,13 @@
 <header>
   <h1>A data story of Canada's rental market</h1>
   <div class="caps" id="subtitle"></div>
-  <div class="years" id="track"><div id="knob"></div></div>
-  <p class="hint">One balloon per city, from west to east. Drag the time line, then hover or click a balloon to read its story.</p>
+  <p class="hint">One balloon per city, from west to east. Drag the time line to pick a year, then hover or click a balloon to read its story.</p>
 </header>
-<svg id="chart" viewBox="0 0 1440 800"></svg>
-<div class="stats" id="stats"></div>
+<main>
+  <div class="side"><div class="caps"><span class="num">6</span>year</div><div class="years" id="track"><div id="knob"></div></div></div>
+  <svg id="chart" viewBox="0 0 1440 800"></svg>
+  <div class="stats" id="stats"></div>
+</main>
 <div id="tip"></div>
 <div id="tour"></div>
 
@@ -103,10 +115,9 @@
 const DATA = __DATA__;
 // make the chart as big as fits between the header and the numbers, keeping its shape (1440 x 800)
 function fitChart() {
-  const chart = document.getElementById("chart"), used = [...document.body.children]
-    .filter(el => el !== chart && getComputedStyle(el).position !== "absolute" && el.tagName !== "SCRIPT")
-    .reduce((sum, el) => sum + el.offsetHeight, 0);
-  const h = Math.max(300, innerHeight - used - 8), w = Math.min(innerWidth, h * 1440 / 800);
+  const chart = document.getElementById("chart"), header = document.querySelector("header").offsetHeight;
+  const sides = document.querySelector(".side").offsetWidth + document.getElementById("stats").offsetWidth + 24;
+  const h = Math.max(300, innerHeight - header - 10), w = Math.min(innerWidth - sides, h * 1440 / 800);
   chart.style.width = w + "px"; chart.style.height = w * 800 / 1440 + "px"; chart.style.flex = "none";
 }
 addEventListener("resize", fitChart);
@@ -235,7 +246,7 @@ const swayOf = s => Math.min(s, WOBBLE_MAX_POINTS) * SWAY_DEG_PER_POINT;
 // ---- layers: the poster is drawn once; the year-dependent parts are redrawn when the year changes
 const chart = document.getElementById("chart"), tip = document.getElementById("tip");
 const poster = add(chart, "g", {id: "poster"});          // hidden during the intro
-const base = add(poster, "g"), legend = add(poster, "g"), names = add(poster, "g"), extras = add(poster, "g");
+const base = add(poster, "g"), legend = add(poster, "g", {id: "legend"}), names = add(poster, "g"), extras = add(poster, "g");
 const balloons = add(chart, "g");                        // drawn on its own so the intro can fly them in
 const NAMES_Y = GROUND + 8, STRIP_Y = GROUND + 158;
 add(base, "line", {x1: LEFT, x2: W - RIGHT, y1: GROUND, y2: GROUND, stroke: "#9dbad1"});
@@ -352,8 +363,13 @@ function story(c) {
 
 // ---- legend: a column on the left, one short explanation per part, examples at the chart's real scale
 const LX = 120, mid = RENT_COLORS[1];
-function key(y, title, lines, examples = [], groundGap = 0, lift = 16) {
+function key(y, title, lines, examples = [], groundGap = 0, lift = 16, num = 0) {
   const g = add(legend, "g", {"data-key": title, style: "transition: opacity .3s"});
+  if (num) {                                               // the tour's step number, left of the title
+    const n = add(g, "g", {class: "num"}), nx = LX - title.length * 4.2 - 16;
+    add(n, "circle", {cx: nx, cy: y - 4, r: 10, fill: NAVY});
+    add(n, "text", {x: nx, y: y, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#fff", style: "stroke: none"}, num);
+  }
   add(g, "text", {x: LX, y, "text-anchor": "middle", "font-size": 11, "font-weight": 600,
                        "letter-spacing": "1", fill: NAVY, class: "mono"}, title);
   lines.forEach((t, i) => add(g, "text", {x: LX, y: y + 15 + i * 13, "text-anchor": "middle",
@@ -364,7 +380,7 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16) {
     const holder = ex.sway === undefined ? g : add(g, "g", {class: "sway"});
     if (ex.sway !== undefined) { holder.style.transformOrigin = `${x}px ${G}px`; holder.style.setProperty("--sway", ex.sway); }
     const r = ex.balloon.r || 10;
-    drawBalloon(holder, {x, groundY: G, color: mid, r, y: G - lift - 1.15 * r, ...ex.balloon});
+    drawBalloon(holder, {x, groundY: G, color: mid, r, y: G - (ex.lift ?? lift) - 1.15 * r, ...ex.balloon});
     add(g, "text", {x, y: G + 13, "text-anchor": "middle", "font-size": 10, fill: "#4b5e74", class: "mono"}, ex.label);
   });
   if (examples.length) add(g, "line", {x1: LX - 85, x2: LX + 85, y1: G, y2: G, stroke: "#b8d1e5"});
@@ -373,18 +389,19 @@ function drawLegend() {
   const ringR = ringOf(year);
   legend.replaceChildren();
   add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 790, stroke: NAVY, "stroke-opacity": .5});
-  key(28, "BALLOON", ["a city"], [{label: "", balloon: {r: 22, y: 110, bandLines: 2, wobble: 3}}], 105);
-  key(190, "HEIGHT", ["rent rise in one year,", "read it on the % axis"]);
-  key(248, "SIZE", ["share of empty homes.", "dashed = Canada's average"],
-      [1, 3, 6].map(v => ({label: v + "%", balloon: {r: radius(v), ringR}})), 56);
-  key(392, "COLOUR", ["average rent,", `in $${step.toLocaleString("en-CA")} steps`],
+  key(24, "BALLOON", ["a city"], [{label: "", balloon: {r: 16, bandLines: 2, wobble: 3}}], 62, 20);
+  key(150, "HEIGHT", ["rent rise in one year.", "higher = bigger rise"],
+      [0, 3, 6].map((v, i) => ({label: (v ? "+" : "") + v + "%", lift: 4 + i * 20, balloon: {r: 9}})), 62, 16, 1);
+  key(290, "SIZE", ["share of empty homes.", "dashed circle = average"],
+      [1, 3, 6].map(v => ({label: v + "%", balloon: {r: radius(v), ringR}})), 54, 16, 2);
+  key(418, "COLOUR", ["average 2-bed rent.", "higher rent = darker"],
       Array.from({length: bins}, (_, i) => ({label: bins > 4 && i % 2 ? "" : moneyK(rentFloor + i * step),
-                                             balloon: {color: binColor(i), r: 9}})), 34);
-  key(505, "BAND", ["each line = new tenants", `pay ${BAND_STEP}% more than`, "people who stayed"],
-      [10, 20, 30].map(p => ({label: p + "%", balloon: {r: 14, bandLines: bandOf(p)}})), 52);
-  key(648, "STRING & SWAY", ["change in the rent rise", "vs. last year (5% → 7% = 2 pts).", "more change = deeper waves, more sway", "dashed = no data for last year"],
+                                             balloon: {color: binColor(i), r: 9}})), 34, 16, 3);
+  key(526, "STRIPES", ["new tenants pay more", "than people who stayed.", `1 stripe = ${BAND_STEP}% more`],
+      [10, 20, 30].map(p => ({label: p + "%", balloon: {r: 14, bandLines: bandOf(p)}})), 50, 16, 4);
+  key(662, "STRING & SWAY", ["rent rise: this year vs. last", "(5% → 7% = 2 pts).", "bigger change = wavier, sways"],
       [0, 2, 4].map(p => ({label: p ? p + " pts" : "0", sway: swayOf(p), balloon: {r: 9, wobble: wobbleOf(p)}}))
-        .concat({label: "no data", balloon: {r: 9, noSwing: true}}), 61, 44);
+        .concat({label: "no data", balloon: {r: 9, noSwing: true}}), 58, 40, 5);
 }
 
 // ---- the year's extras: Canada line, callout boxes, subtitle, Canada numbers
@@ -483,22 +500,22 @@ const track = document.getElementById("track"), knob = document.getElementById("
 const yearX = y => YEARS.length > 1 ? YEARS.indexOf(y) / (YEARS.length - 1) * 100 : 50;   // % along the line
 YEARS.forEach(y => {                                   // a tick and a label per year
   const label = document.createElement("span");
-  label.textContent = y; label.style.left = yearX(y) + "%";
+  label.textContent = y; label.style.top = yearX(y) + "%";
   track.appendChild(label);
 });
-function moveKnob(clientX) {                           // follow the pointer; switch to the nearest year
-  const box = track.getBoundingClientRect(), f = Math.max(0, Math.min(1, (clientX - box.left) / box.width));
-  knob.classList.remove("snap"); knob.style.left = f * 100 + "%";
+function moveKnob(clientY) {                           // follow the pointer; switch to the nearest year
+  const box = track.getBoundingClientRect(), f = Math.max(0, Math.min(1, (clientY - box.top) / box.height));
+  knob.classList.remove("snap"); knob.style.top = f * 100 + "%";
   setYear(YEARS[Math.round(f * (YEARS.length - 1))]);
 }
-function snapKnob() { knob.classList.add("snap"); knob.style.left = yearX(wanted) + "%"; }
-track.onpointerdown = e => { track.setPointerCapture(e.pointerId); moveKnob(e.clientX); };
-track.onpointermove = e => { if (track.hasPointerCapture(e.pointerId)) moveKnob(e.clientX); };
+function snapKnob() { knob.classList.add("snap"); knob.style.top = yearX(wanted) + "%"; }
+track.onpointerdown = e => { track.setPointerCapture(e.pointerId); moveKnob(e.clientY); };
+track.onpointermove = e => { if (track.hasPointerCapture(e.pointerId)) moveKnob(e.clientY); };
 track.onpointerup = snapKnob;
 snapKnob();
 
 // clouds: a few soft white puffs, each made of circles
-const CLOUDS = [[3, 4, 1.1], [77, 5, 1], [89, 17, .7]];  // x %, y %, size: kept off the chart
+const CLOUDS = [[3, 4, 1.1], [77, 5, 1], [90, 1, .6]];  // x %, y %, size: kept off the chart
 CLOUDS.forEach(([x, y, k]) => {
   document.getElementById("clouds").insertAdjacentHTML("beforeend",
     `<svg viewBox="0 0 200 80" style="left:${x}%; top:${y}%; width:${200 * k}px">
@@ -508,47 +525,65 @@ CLOUDS.forEach(([x, y, k]) => {
 
 // ---- tour: the five measures one by one, each shown on the lowest and highest city of the year
 const stripes = v => { const n = bandOf(v); return n === 1 ? "1 stripe" : (n || "no") + " stripes"; };
-const TOUR = [  // [legend key, title, data field, number format, the rule, what the lowest means, what the highest means, tip]
+const avg = (v, f) => v === null || v === undefined ? "" : f(v);          // a Canadian average, if this year has it
+const TOUR = [  // [legend key, title, data field, number format, the rule, what the low city shows, what the high city shows, tip]
   ["HEIGHT", "Height", "change", v => pct(v), "The <b>higher</b> the balloon, the more the rent went up in one year.",
    () => "low balloon: small rise", () => "high balloon: big rise",
-   () => "The red dashed line is the Canadian average. Above it = rent rose faster than the Canadian average."],
+   cn => avg(cn.change, v => `Canadian average: <b>${pct(v)}</b>, the red dashed line. Above the line = rent rose faster than the average.`)],
   ["SIZE", "Size", "vacancy", v => v.toFixed(1) + "% empty", "The <b>bigger</b> the balloon, the more homes are empty (the vacancy rate).",
-   () => "small: few empty homes", () => "big: many empty homes",
-   () => "The dashed ring is the Canadian average. Bigger than the ring = more empty homes than the Canadian average."],
-  ["BAND", "Band", "premium", v => pct(v), `The <b>more stripes</b>, the more new tenants pay than people who stayed. 1 stripe = ${BAND_STEP}% more.`,
-   v => stripes(v) + ": new tenants pay little extra", v => stripes(v) + ": new tenants pay much more",
-   () => "More stripes = moving to a new home costs you more."],
-  ["COLOUR", "Colour", "rent", v => money(v), "The <b>darker</b> the balloon, the higher the rent (average 2-bedroom).",
-   () => "light: cheaper", () => "dark: more expensive",
-   () => "The colours go up in steps; the legend on the left shows them."],
-  ["STRING & SWAY", "String", "swing", v => v.toFixed(1) + " pts", "The <b>wavier</b> the string, the less stable the rent: this year's rise is far from last year's.",
-   () => "straight string: steady", () => "deep waves: wobbly",
-   () => "Example: 5% last year, 7% this year = 2 points of change. Wobbly balloons also sway more."],
+   () => "small balloon: few empty homes", () => "big balloon: many empty homes",
+   cn => avg(cn.vacancy, v => `Canadian average: <b>${v.toFixed(1)}% empty</b>. It is the dashed circle around each balloon: a balloon bigger than its dashed circle has more empty homes than the average.`)],
+  ["COLOUR", "Colour", "rent", v => money(v), "The <b>higher the rent</b>, the <b>darker</b> the balloon (average rent of a 2-bedroom).",
+   () => "light balloon: cheaper", () => "dark balloon: more expensive",
+   cn => avg(cn.rent, v => `Canadian average: <b>${money(v)}</b> a month. Each shade is a $${step.toLocaleString("en-CA")} step (see the legend).`)],
+  ["STRIPES", "Stripes", "premium", v => pct(v), `The <b>more stripes</b>, the more new tenants pay than people who stayed in their home. 1 stripe = ${BAND_STEP}% more.`,
+   v => stripes(v) + ": new tenants pay about the same", v => stripes(v) + ": new tenants pay a lot more",
+   cn => `Example: +20% = someone who just moved in pays 20% more than a neighbour who has rented the same kind of apartment for years.` +
+         avg(cn.premium, v => ` Canadian average: <b>${pct(v)}</b>.`)],
+  ["STRING & SWAY", "String", "swing", v => v.toFixed(1) + " pts", "The <b>wavier</b> the string, the more this year's rent rise differs from last year's.",
+   (v, c) => `straight string: ${pct(c.change_prev)} last year → ${pct(c.change)} this year`,
+   (v, c) => `wavy string: ${pct(c.change_prev)} last year → ${pct(c.change)} this year`,
+   cn => `Example: rent rose 5% last year and 7% this year = 2 points of change. Wavier balloons also sway more.` +
+         avg(cn.swing, v => ` Canadian average: <b>${v.toFixed(1)} pts</b>.`)],
 ];
+const LAST = TOUR.length;                                  // the last step: the time line and the numbers
 const tags = add(chart, "g");                              // name tags over the two lit balloons
 const tourCard = document.getElementById("tour");
 let tourStep = 0;
 function endTour() {
   if (!touring) return;
-  touring = false; tourCard.style.display = "none"; tags.replaceChildren(); unfocus();
+  touring = false; document.body.classList.remove("touring", "years-step"); tourCard.style.display = "none"; tags.replaceChildren(); unfocus();
   extras.style.opacity = 1; legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = 1);
 }
 function showStep(i) {
   tourStep = i;
+  document.body.classList.toggle("years-step", i === LAST);
+  if (i === LAST) return showYears();
   const [keyName, title, field, fmt, rule, lowMeans, highMeans, tip] = TOUR[i];
   const shown = yearData(year).cities.filter(c => c.change !== null && c[field] !== null && balloonEl[c.name])
                                      .sort((a, b) => a[field] - b[field]);
+  fillCard(i, shown[0], shown[shown.length - 1]); placeCard();
   // a clear pair: one city from the bottom quarter, one from the top quarter, close to each other
   // (so both are easy to see) but not so close that their name tags overlap
-  const looks = looksOf(year), q = Math.max(3, Math.ceil(shown.length / 4));
+  const looks = looksOf(year);
   const tag = c => { const b = looks[c.name], w = `${c.name} ${fmt(c[field])}`.length * 7.4 + 18;
                      return {x: b.x, y: b.y - 1.15 * b.r - 34, w}; };
   const gap = (a, b) => Math.abs(looks[a.name].x - looks[b.name].x);
   const roomy = (a, b) => { const p = tag(a), r = tag(b);   // the two tags must not touch
                             return gap(a, b) >= 60 && (Math.abs(p.y - r.y) > 28 || gap(a, b) >= (p.w + r.w) / 2 + 12); };
-  let lo = shown[0], hi = shown[shown.length - 1];
-  for (const a of shown.slice(0, q)) for (const b of shown.slice(-q))
-    if (roomy(a, b) && gap(a, b) < gap(lo, hi)) [lo, hi] = [a, b];
+  // only cities the card does not cover (the card stays put, next to the legend)
+  const box = chart.getBoundingClientRect(), k = box.width / W, card = tourCard.getBoundingClientRect();
+  const clear = c => { const t = tag(c), b = looks[c.name];
+    return box.left + (t.x + t.w / 2) * k < card.left - 6 || box.left + (t.x - t.w / 2) * k > card.right + 6 ||
+           box.top + t.y * k > card.bottom + 6 || box.top + (b.y + b.r) * k < card.top; };
+  const free = shown.filter(clear).length >= 6 ? shown.filter(clear) : shown;
+  // the best pair: a big difference in the number, but standing fairly close together
+  const range = free[free.length - 1][field] - free[0][field] || 1;
+  const score = (a, b) => (b[field] - a[field]) / range - gap(a, b) / W * .8;
+  let lo = free[0], hi = free[free.length - 1];
+  free.forEach((a, m) => free.slice(m + 1).forEach(b => {
+    if (b[field] > a[field] && roomy(a, b) && score(a, b) > score(lo, hi)) [lo, hi] = [a, b];
+  }));
   unfocus(); chart.classList.add("focus");                 // light up the two cities, dim the rest
   [lo, hi].forEach(c => { balloonEl[c.name].classList.add("on"); label[c.name].classList.add("on"); });
   legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = k.dataset.key === keyName ? 1 : .2);
@@ -559,35 +594,44 @@ function showStep(i) {
     add(tags, "rect", {x: b.x - w / 2, y, width: w, height: 24, rx: 12, fill: color});
     add(tags, "text", {x: b.x, y: y + 16.5, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#fff", style: "stroke: none"}, text);
   });
-  const row = (c, means, cls) => `<div class="row ${cls}"><i></i><b>${c.name}</b><span class="val">${fmt(c[field])}</span><span>${means(c[field])}</span></div>`;
-  tourCard.innerHTML = `<div class="caps">${i + 1} of ${TOUR.length} · how to read a balloon</div><h2>${title}</h2>
-    <p class="rule">${rule}</p>${row(lo, lowMeans, "low")}${row(hi, highMeans, "high")}<p class="tip">${tip()}</p>
+  fillCard(i, lo, hi);
+}
+function fillCard(i, lo, hi) {
+  const [, title, field, fmt, rule, lowMeans, highMeans, tip] = TOUR[i];
+  const row = (c, means, cls) => `<div class="row ${cls}"><i></i><b>${c.name}</b><span class="val">${fmt(c[field])}</span><span>${means(c[field], c)}</span></div>`;
+  tourCard.innerHTML = `<div class="caps">${i + 1} of ${LAST + 1} · how to read a balloon</div><h2><span class="n">${i + 1}</span>${title}</h2>
+    <p class="rule">${rule}</p>${row(lo, lowMeans, "low")}${row(hi, highMeans, "high")}<p class="tip">${tip(yearData(year).canada)}</p>
     <nav><button class="skip">skip</button><span></span><button class="back" ${i ? "" : "disabled"}>← Back</button>
-    <button class="go">${i === TOUR.length - 1 ? "Explore →" : "Next →"}</button></nav>`;
+    <button class="go">${i === LAST ? "Explore →" : "Next →"}</button></nav>`;
   tourCard.querySelector(".back").onclick = () => showStep(i - 1);
-  tourCard.querySelector(".go").onclick = () => i === TOUR.length - 1 ? endTour() : showStep(i + 1);
+  tourCard.querySelector(".go").onclick = () => i === LAST ? endTour() : showStep(i + 1);
+  tourCard.querySelector(".skip").onclick = endTour;
+}
+// the card stays in one place: at the top of the chart, right next to the legend
+function placeCard() {
+  const box = chart.getBoundingClientRect(), k = box.width / W;
+  tourCard.style.left = (box.left + 262 * k) + "px"; tourCard.style.top = (box.top + scrollY + 4) + "px";
+}
+function showYears() {
+  unfocus(); tags.replaceChildren(); extras.style.opacity = .15;
+  legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = .2);
+  tourCard.innerHTML = `<div class="caps">${LAST + 1} of ${LAST + 1} · how to read a balloon</div><h2><span class="n">${LAST + 1}</span>Time line</h2>
+    <p class="rule"><b>Drag the dot</b> on the time line (left) up or down to pick a year, ${YEARS[0]} to ${YEARS[YEARS.length - 1]}. The balloons move to that year.</p>
+    <p class="tip">The numbers on the right are the Canadian averages for the year you pick: rent, rent rise and empty homes.</p>
+    <nav><button class="skip">skip</button><span></span><button class="back">← Back</button><button class="go">Explore →</button></nav>`;
+  tourCard.querySelector(".back").onclick = () => showStep(LAST - 1);
+  tourCard.querySelector(".go").onclick = endTour;
   tourCard.querySelector(".skip").onclick = endTour;
   placeCard();
 }
-// put the card over the top of the chart: centred, or slid left/right, wherever it hides the lit balloons least
-function placeCard() {
-  const box = chart.getBoundingClientRect(), k = box.width / W, half = tourCard.offsetWidth / 2;
-  const top = box.top + scrollY + 6, bottom = top + tourCard.offsetHeight, x0 = box.left + LEFT * k, x1 = box.left + (W - RIGHT) * k;
-  const lit = [...tags.children, ...chart.querySelectorAll(".city.on")].map(el => el.getBoundingClientRect());
-  const hidden = cx => lit.reduce((sum, r) => sum + Math.max(0, Math.min(cx + half, r.right) - Math.max(cx - half, r.left)) *
-                                               Math.max(0, Math.min(bottom, r.bottom + scrollY) - Math.max(top, r.top + scrollY)), 0);
-  const spots = [.5, 0, 1, .25, .75].map(f => x0 + half + f * (x1 - x0 - 2 * half));   // middle first, then the sides
-  const best = spots.reduce((a, b) => hidden(b) < hidden(a) ? b : a);
-  tourCard.style.left = best + "px"; tourCard.style.top = top + "px";
-}
 function startTour() {
-  pinned = null; touring = true; extras.style.opacity = .15;
-  tourCard.style.display = "block";
+  pinned = null; touring = true; extras.style.opacity = .15; document.body.classList.add("touring");
+  tourCard.style.display = "flex";
   showStep(0);
 }
 document.addEventListener("keydown", e => {
   if (!touring) return;
-  if (e.key === "ArrowRight" && tourStep < TOUR.length - 1) showStep(tourStep + 1);
+  if (e.key === "ArrowRight" && tourStep < LAST) showStep(tourStep + 1);
   if (e.key === "ArrowLeft" && tourStep > 0) showStep(tourStep - 1);
   if (e.key === "Escape") endTour();
 });

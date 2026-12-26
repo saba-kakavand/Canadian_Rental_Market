@@ -84,7 +84,8 @@ def balloon_html(years, year):
         "provinces": PROVINCES,
         "years": {str(y): {"cities": city_rows(c),
                            "canada": {"change": number(n.rent_change), "rent": number(n.rent_2bed),
-                                      "vacancy": number(n.vacancy)}}
+                                      "vacancy": number(n.vacancy),
+                                      "premium": number(n.new_tenant_premium), "swing": number(n.stability)}}
                   for y, (c, n) in years.items()},
     }
     text = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")  # keep </script> out of the data
@@ -112,5 +113,6 @@ def guide_html(cities, national, year):
     height = pair("rent_change")
     data = {"year": year, "together": [whole(height[0]["name"]), whole(height[1]["name"])], "height": height, "size": pair("vacancy"), "band": pair("new_tenant_premium"),
             "colour": pair("rent_2bed"), "string": pair("stability"),
-            "canada": {"change": number(national.rent_change), "vacancy": number(national.vacancy)}}
+            "canada": {"change": number(national.rent_change), "vacancy": number(national.vacancy), "rent": number(national.rent_2bed),
+                       "premium": number(national.new_tenant_premium), "swing": number(national.stability)}}
     return GUIDE.read_text(encoding="utf-8").replace("__DATA__", json.dumps(data, ensure_ascii=False))
