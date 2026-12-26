@@ -674,23 +674,22 @@ function intro() {
     }
   }
 
-  // waiting: the walls bend in and out, as if the balloons are pushing
-  let waiting = true;
+  // waiting: the house breathes. The balloons inflate and deflate, and the walls bend out and back with them
+  let waiting = true, breath = 0;
   requestAnimationFrame(function idle(now) {
     if (!waiting) return;
-    shape(1.5 + 1.5 * Math.sin(now / 500));   // at rest: the walls barely breathe
+    breath = 13 - 13 * Math.cos(now / 420);    // 0 → 26 → 0, about every 2.6 seconds
+    shape(breath);
     requestAnimationFrame(idle);
   });
 
-  const skip = add(layer, "text", {x: HX, y: HB + 58, "text-anchor": "middle", "font-size": 12, fill: MUTED,
-                                   class: "mono", style: "cursor:pointer; text-decoration: underline"}, "skip the intro");
-  function finish(tour) { waiting = false; layer.remove(); document.body.classList.remove("intro"); drawBalloons(targets, false);
-                          if (tour === true) setTimeout(startTour, 500); }
-  skip.onclick = () => finish();
+  function finish() { waiting = false; layer.remove(); document.body.classList.remove("intro"); drawBalloons(targets, false);
+                      setTimeout(startTour, 500); }
   house.onclick = () => {
-    house.onclick = null; skip.remove(); ask.remove(); waiting = false;
+    house.onclick = null; ask.remove(); waiting = false;
     marks.setAttribute("opacity", 1);
-    animate(1100, t => shape(3 + 60 * t * t, Math.sin(t * 70) * 6 * t), () => {   // 1. the walls bloat far out and shake
+    const from = breath;                                  // 1. from wherever the breath is, the walls bloat far out and shake
+    animate(1100, t => shape(from + (63 - from) * t * t, Math.sin(t * 70) * 6 * t), () => {
       marks.remove();                                     // 2. burst: the walls and roof fly apart
       wall.style.transform = "scale(1.5)"; roof.style.transform = "translate(0,-140px) rotate(-14deg)";
       house.querySelectorAll("path, line").forEach(el => el.style.opacity = 0);
@@ -711,7 +710,7 @@ function intro() {
                          ringR: e > .95 ? undefined : null};
         });
         drawBalloons(now, true);
-      }, () => finish(true));
+      }, () => finish());
     });
   };
 }
