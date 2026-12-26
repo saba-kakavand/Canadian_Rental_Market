@@ -91,9 +91,7 @@ for year, content in read_files().items():
 
 def poster_page():
     """The first page: only the poster (it opens on the latest year; its time line switches years)."""
-    # the poster fills exactly one screen: no scrolling (the iframe takes the window height minus the top bar)
-    st.html("<style>[data-testid='stMainBlockContainer'] { padding: 3.5rem 1rem 0; }"
-            " [data-testid='stMainBlockContainer'] iframe { height: calc(100vh - 3.5rem - 12px) !important; }</style>")
+    st.html("<style>[data-testid='stMainBlockContainer'] { padding-top: 3.5rem; }</style>")  # title closer to the top
     st.iframe(balloon_html(years, max(years)), height="content")
     unplaced = sorted({name for c, _ in years.values() for name in unplaced_cities(c)})
     if unplaced:
