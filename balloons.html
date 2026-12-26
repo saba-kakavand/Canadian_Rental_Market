@@ -70,8 +70,8 @@
   /* one example per line: dot, city, number, what it means */
   #tour .row { display: grid; grid-template-columns: 14px auto 1fr; gap: 2px 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid #e3eef7; }
   #tour .row i { width: 11px; height: 11px; border-radius: 50%; align-self: center; }
-  #tour .row.low i { background: #3e7fae; } #tour .row.high i { background: #b0246a; }
-  #tour .row.low b { color: #3e7fae; } #tour .row.high b { color: #b0246a; }
+  #tour .row.low i { background: #3e7fae; } #tour .row.high i { background: #c8553d; }
+  #tour .row.low b { color: #3e7fae; } #tour .row.high b { color: #c8553d; }
   #tour .row .val { font-weight: 700; } #tour .row span:last-child { grid-column: 2 / 4; color: var(--muted); }
   #tour nav { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 8px; }
   #tour nav span { flex: 1; text-align: center; }
@@ -112,9 +112,9 @@ const DATA = __DATA__;
 
 // ---- settings
 const W = 1440, LEFT = 290, RIGHT = 80, TOP = 120, GROUND = 550;   // legend column on the left, callouts on top
-const RENT_COLORS = ["#f8d4e4", "#d63384", "#6b1043"];   // cheap -> expensive
+const RENT_COLORS = ["#f5d9b8", "#e2794f", "#8c2b3a"];   // cheap -> expensive
 const RENT_STEPS = [100, 200, 250, 500, 1000];            // colour step choices, in $
-const NAVY = "#1d2b4a", ORANGE = "#b0246a", MUTED = "#56697f", GREY = "#c4d3df";
+const NAVY = "#1d2b4a", ORANGE = "#c8553d", MUTED = "#56697f", GREY = "#c4d3df";
 const WOBBLE_PX_PER_POINT = 1.5, WOBBLE_MAX_POINTS = 8;   // string wave depth
 const WAVE_PX = 28;                                       // length of one wave, the same for every string
 const BAND_STEP = 10;                                     // one band line per 10% new tenants pay extra
@@ -581,7 +581,7 @@ function showStep(i) {
   extras.style.opacity = 1;
   [...extras.children].forEach(el => el.style.opacity = i === 0 && el.dataset.avg ? 1 : .12);
   tags.replaceChildren();                                  // a tag above each lit balloon: its city and number
-  [[lo, "#3e7fae"], [hi, "#b0246a"]].forEach(([c, color]) => {
+  [[lo, "#3e7fae"], [hi, "#c8553d"]].forEach(([c, color]) => {
     const {x, y, w} = tag(c), text = `${c.name} ${fmt(c[field])}`, b = {x};
     add(tags, "rect", {x: b.x - w / 2, y, width: w, height: 24, rx: 12, fill: color});
     add(tags, "text", {x: b.x, y: y + 16.5, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#fff", style: "stroke: none"}, text);
