@@ -48,14 +48,19 @@
   body.intro #poster, body.intro #stats, body.intro .years, body.intro .hint { opacity: 0; pointer-events: none; }
   #house { cursor: pointer; }
   /* the tour after the intro: a card explains one measure while two real balloons light up */
-  #howto { font: 600 12px var(--mono); color: var(--navy); background: #fff; border: 1.5px solid var(--navy);
+  #howto { font: 600 12px var(--mono); color: #fff; background: var(--navy); border: 1.5px solid var(--navy);
            border-radius: 999px; padding: 3px 12px; margin-left: 8px; cursor: pointer; }
-  #tour { position: absolute; display: none; width: 470px; transform: translateX(-50%); background: #fff; border-radius: 16px;
-          padding: 16px 22px; box-shadow: 0 10px 30px rgba(29,43,74,.2); font: 15px/1.5 var(--sans); z-index: 5; }
-  #tour h2 { font: 700 22px var(--sans); margin: 2px 0 6px; }
-  #tour p { margin: 0 0 6px; }
-  #tour .ex { color: var(--muted); font-size: 14px; }
-  #tour b.low { color: #3e7fae; } #tour b.high { color: #c8553d; }
+  #tour { position: absolute; display: none; width: 560px; box-sizing: border-box; transition: left .35s ease; transform: translateX(-50%); background: #fff; border-radius: 18px;
+          padding: 18px 26px; box-shadow: 0 12px 34px rgba(29,43,74,.22); font: 16px/1.5 var(--sans); z-index: 5; }
+  #tour h2 { font: 700 26px var(--sans); margin: 2px 0 6px; }
+  #tour .rule { font-size: 18px; margin: 0 0 10px; }
+  #tour .tip { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+  /* one example per line: dot, city, number, what it means */
+  #tour .row { display: grid; grid-template-columns: 14px auto auto 1fr; gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid #e3eef7; }
+  #tour .row i { width: 11px; height: 11px; border-radius: 50%; align-self: center; }
+  #tour .row.low i { background: #3e7fae; } #tour .row.high i { background: #c8553d; }
+  #tour .row.low b { color: #3e7fae; } #tour .row.high b { color: #c8553d; }
+  #tour .row .val { font-weight: 700; } #tour .row span:last-child { color: var(--muted); }
   #tour nav { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   #tour nav span { flex: 1; text-align: center; }
   #tour button { font: 600 12px var(--mono); color: var(--navy); background: #fff; border: 1.5px solid var(--navy); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
@@ -82,7 +87,7 @@
   <h1>A data story of Canada's rental market</h1>
   <div class="caps" id="subtitle"></div>
   <div class="years" id="track"><div id="knob"></div></div>
-  <p class="hint">One balloon per city, from west to east. Drag the time line, then hover or click a balloon to read its story. <button id="howto">How to read a balloon</button></p>
+  <p class="hint">One balloon per city, from west to east. Drag the time line, then hover or click a balloon to read its story. <button id="howto">❓ How to read a balloon</button></p>
 </header>
 <svg id="chart" viewBox="0 0 1440 800"></svg>
 <div class="stats" id="stats"></div>
@@ -488,28 +493,35 @@ CLOUDS.forEach(([x, y, k]) => {
 });
 
 // ---- tour: the five measures one by one, each shown on the lowest and highest city of the year
-const TOUR = [
-  ["HEIGHT", "Height", "change", v => pct(v), "Height shows how much the rent rose in one year.",
-   (lo, hi) => `${lo} sits low, ${hi} floats high. The dashed line is Canada.`],
-  ["SIZE", "Size", "vacancy", v => v.toFixed(1) + "%", "Size shows how many homes are empty (the vacancy rate).",
-   (lo, hi) => `${lo} is small, ${hi} is big. The dashed ring is Canada's average.`],
-  ["BAND", "Band", "premium", v => pct(v), `The band shows how much more new tenants pay than people who stayed: one line per ${BAND_STEP}%.`,
-   (lo, hi) => `${lo} has no lines, ${hi} has the most.`],
-  ["COLOUR", "Colour", "rent", v => money(v), "Colour shows the average rent of a 2-bedroom apartment.",
-   (lo, hi) => `${lo} is light (cheap), ${hi} is dark red (expensive).`],
-  ["STRING & SWAY", "String", "swing", v => v.toFixed(1) + " pts", "The string shows how stable the rent is: the more this year's rise differs from last year's, the deeper the waves and the more it sways.",
-   (lo, hi) => `${lo} is steady, ${hi} is the most wobbly.`],
+const stripes = v => { const n = bandOf(v); return n === 1 ? "1 stripe" : (n || "no") + " stripes"; };
+const TOUR = [  // [legend key, title, data field, number format, the rule, what the lowest means, what the highest means, tip]
+  ["HEIGHT", "Height", "change", v => pct(v), "The <b>higher</b> the balloon, the more the rent went up in one year.",
+   () => "sits lowest", () => "floats highest",
+   () => "The red dashed line is Canada. Above it = rent rose faster than in Canada."],
+  ["SIZE", "Size", "vacancy", v => v.toFixed(1) + "% empty", "The <b>bigger</b> the balloon, the more homes are empty (the vacancy rate).",
+   () => "smallest: few empty homes", () => "biggest: many empty homes",
+   () => "The dashed ring is Canada's average. Bigger than its ring = more empty homes than Canada."],
+  ["BAND", "Band", "premium", v => pct(v), `The <b>more stripes</b>, the more new tenants pay than people who stayed. 1 stripe = ${BAND_STEP}% more.`,
+   v => stripes(v) + ": new tenants pay about the same", v => stripes(v) + ": new tenants pay much more",
+   () => "More stripes = moving to a new home costs you more."],
+  ["COLOUR", "Colour", "rent", v => money(v), "The <b>darker</b> the balloon, the higher the rent (average 2-bedroom).",
+   () => "lightest: cheapest", () => "darkest: most expensive",
+   () => "The colours go up in steps; the legend on the left shows them."],
+  ["STRING & SWAY", "String", "swing", v => v.toFixed(1) + " pts", "The <b>wavier</b> the string, the less stable the rent: this year's rise is far from last year's.",
+   () => "straight string: steady", () => "deepest waves: most wobbly",
+   () => "Example: 5% last year, 7% this year = 2 points of change. Wobbly balloons also sway more."],
 ];
+const tags = add(chart, "g");                              // name tags over the two lit balloons
 const tourCard = document.getElementById("tour");
 let tourStep = 0;
 function endTour() {
   if (!touring) return;
-  touring = false; tourCard.style.display = "none"; unfocus();
+  touring = false; tourCard.style.display = "none"; tags.replaceChildren(); unfocus();
   extras.style.opacity = 1; legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = 1);
 }
 function showStep(i) {
   tourStep = i;
-  const [keyName, title, field, fmt, text, example] = TOUR[i];
+  const [keyName, title, field, fmt, rule, lowMeans, highMeans, tip] = TOUR[i];
   const shown = yearData(year).cities.filter(c => c.change !== null && c[field] !== null && balloonEl[c.name])
                                      .sort((a, b) => a[field] - b[field]);
   const lo = shown[0], hi = shown[shown.length - 1];
@@ -517,19 +529,35 @@ function showStep(i) {
   [lo, hi].forEach(c => { balloonEl[c.name].classList.add("on"); label[c.name].classList.add("on"); });
   legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = k.dataset.key === keyName ? 1 : .2);
   extras.style.opacity = i === 0 ? 1 : .15;               // the Canada line matters for height
-  tourCard.innerHTML = `<div class="caps">${i + 1} of ${TOUR.length}</div><h2>${title}</h2><p>${text}</p>
-    <p class="ex">${example(`<b class="low">${lo.name} ${fmt(lo[field])}</b>`, `<b class="high">${hi.name} ${fmt(hi[field])}</b>`)}</p>
+  tags.replaceChildren();                                  // a tag above each lit balloon: its city and number
+  const looks = looksOf(year);
+  [[lo, "#3e7fae"], [hi, "#c8553d"]].forEach(([c, color]) => {
+    const b = looks[c.name], text = `${c.name} ${fmt(c[field])}`, w = text.length * 7.4 + 18, y = b.y - 1.15 * b.r - 34;
+    add(tags, "rect", {x: b.x - w / 2, y, width: w, height: 24, rx: 12, fill: color});
+    add(tags, "text", {x: b.x, y: y + 16.5, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#fff", style: "stroke: none"}, text);
+  });
+  const row = (c, means, cls) => `<div class="row ${cls}"><i></i><b>${c.name}</b><span class="val">${fmt(c[field])}</span><span>${means(c[field])}</span></div>`;
+  tourCard.innerHTML = `<div class="caps">${i + 1} of ${TOUR.length} · how to read a balloon</div><h2>${title}</h2>
+    <p class="rule">${rule}</p>${row(lo, lowMeans, "low")}${row(hi, highMeans, "high")}<p class="tip">${tip()}</p>
     <nav><button class="skip">skip</button><span></span><button class="back" ${i ? "" : "disabled"}>← Back</button>
     <button class="go">${i === TOUR.length - 1 ? "Explore →" : "Next →"}</button></nav>`;
   tourCard.querySelector(".back").onclick = () => showStep(i - 1);
   tourCard.querySelector(".go").onclick = () => i === TOUR.length - 1 ? endTour() : showStep(i + 1);
   tourCard.querySelector(".skip").onclick = endTour;
+  placeCard();
+}
+// put the card over the top of the chart: centred, or slid left/right, wherever it hides the lit balloons least
+function placeCard() {
+  const box = chart.getBoundingClientRect(), k = box.width / W, half = tourCard.offsetWidth / 2;
+  const top = box.top + scrollY + 6, bottom = top + tourCard.offsetHeight, x0 = box.left + LEFT * k, x1 = box.left + (W - RIGHT) * k;
+  const lit = [...tags.children, ...chart.querySelectorAll(".city.on")].map(el => el.getBoundingClientRect());
+  const hidden = cx => lit.reduce((sum, r) => sum + Math.max(0, Math.min(cx + half, r.right) - Math.max(cx - half, r.left)) *
+                                               Math.max(0, Math.min(bottom, r.bottom + scrollY) - Math.max(top, r.top + scrollY)), 0);
+  const best = [(x0 + x1) / 2, x0 + half, x1 - half].reduce((a, b) => hidden(b) < hidden(a) ? b : a);
+  tourCard.style.left = best + "px"; tourCard.style.top = top + "px";
 }
 function startTour() {
   pinned = null; touring = true; extras.style.opacity = .15;
-  const box = chart.getBoundingClientRect();               // the card sits over the callout boxes
-  tourCard.style.left = (box.left + box.width * (LEFT + (W - RIGHT - LEFT) / 2) / W) + "px";
-  tourCard.style.top = (box.top + scrollY + 6) + "px";
   tourCard.style.display = "block";
   showStep(0);
 }

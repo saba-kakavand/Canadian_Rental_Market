@@ -90,3 +90,27 @@ def balloon_html(years, year):
     text = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")  # keep </script> out of the data
     return TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", text)
 
+
+
+GUIDE = Path(__file__).parent / "guide.html"
+
+
+def guide_html(cities, national, year):
+    """The 'how to read a balloon' page: for each measure, the lowest and highest city of the year."""
+    cities = cities.dropna(subset=["rent_change"])          # the cities that are on the poster
+
+    def pair(column):
+        d = cities.dropna(subset=[column]).sort_values(column)
+        low, high = d.iloc[0], d.iloc[-1]
+        return [{"name": low.centre, "value": number(low[column])}, {"name": high.centre, "value": number(high[column])}]
+
+    def whole(name):                                        # every measure of one city, for the last step
+        c = cities[cities.centre == name].iloc[0]
+        return {"name": name, "change": number(c.rent_change), "vacancy": number(c.vacancy), "rent": number(c.rent_2bed),
+                "premium": number(c.new_tenant_premium), "swing": number(c.stability)}
+
+    height = pair("rent_change")
+    data = {"year": year, "together": [whole(height[0]["name"]), whole(height[1]["name"])], "height": height, "size": pair("vacancy"), "band": pair("new_tenant_premium"),
+            "colour": pair("rent_2bed"), "string": pair("stability"),
+            "canada": {"change": number(national.rent_change), "vacancy": number(national.vacancy)}}
+    return GUIDE.read_text(encoding="utf-8").replace("__DATA__", json.dumps(data, ensure_ascii=False))
