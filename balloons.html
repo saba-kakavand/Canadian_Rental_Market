@@ -27,9 +27,6 @@
   .city { cursor: pointer; transition: opacity .2s; }
   #chart.focus .city { opacity: .15; }
   #chart.focus .city.on { opacity: 1; }
-  .stats { display: flex; justify-content: center; gap: 70px; margin: 0 60px; padding-bottom: 4px; border-top: 1px solid var(--line); }
-  .stats div { text-align: center; padding-top: 10px; }
-  .stats b { display: block; font: 700 30px var(--sans); }
   /* year bar: a time line with one stop per survey year */
   /* time line: drag the cursor (or click a year) and the balloons follow */
   .years { position: relative; width: 760px; height: 46px; margin: 16px auto 0; cursor: pointer; touch-action: none; user-select: none; }
@@ -44,16 +41,16 @@
   #track .num { display: none; position: absolute; left: -34px; top: 3px; width: 20px; height: 20px; line-height: 20px; border-radius: 50%;
                 background: var(--navy); color: #fff; text-align: center; font: 700 12px var(--sans); }
   body.touring #track .num { display: block; } #track .num { transform: none; } #track .num::before { display: none; }
-  .years, .stats { transition: opacity .3s; }
-  body.touring .years, body.touring .stats { opacity: .25; } body.touring.years-step .years, body.touring.years-step .stats { opacity: 1; }
+  .years { transition: opacity .3s; }
+  body.touring .years { opacity: .25; } body.touring.years-step .years { opacity: 1; }
   /* clouds behind everything */
   #clouds { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
   #clouds svg { position: absolute; fill: #fff; opacity: .7; animation: drift 40s ease-in-out infinite alternate; }
   @keyframes drift { to { transform: translateX(60px); } }
   @media (prefers-reduced-motion: reduce) { #clouds svg { animation: none; } }
   /* intro: a house full of balloons; the rest of the poster stays hidden until it bursts */
-  #poster, #stats, .years, .hint { transition: opacity .8s; }
-  body.intro #poster, body.intro #stats, body.intro .years, body.intro .hint { opacity: 0; pointer-events: none; }
+  #poster, .years, .hint { transition: opacity .8s; }
+  body.intro #poster, body.intro .years, body.intro .hint { opacity: 0; pointer-events: none; }
   #house { cursor: pointer; }
   /* the tour after the intro: a card explains one measure while two real balloons light up */
   #legend [data-key] { transition: opacity .3s; }
@@ -104,7 +101,6 @@
   <p class="hint">One balloon per city, from west to east. Drag the time line to pick a year, then hover or click a balloon to read its story.</p>
 </header>
 <svg id="chart" viewBox="0 0 1440 640"></svg>
-<div class="stats" id="stats"></div>
 <div id="tip"></div>
 <div id="tour"></div>
 
@@ -444,13 +440,9 @@ function drawExtras() {
                                                     "font-size": t.length > 22 ? 11.5 * 22 / t.length : 11.5, fill: NAVY}, t));
   });
 
-  const count = shown.length, show = (v, f) => v === null ? "–" : f(v);
+  const count = shown.length;
   document.getElementById("subtitle").textContent =
     `${count} cities · rent for 2-bedroom apartments · CMHC`;
-  document.getElementById("stats").innerHTML = [
-    [show(canada.rent, money), "Avg rent, Canada"], [show(canada.change, pct), "Rent rise, Canada"],
-    [show(canada.vacancy, v => v.toFixed(1) + "%"), "Vacancy, Canada"], [count, "Cities"],
-  ].map(([v, label]) => `<div><b>${v}</b><span class="caps">${label}</span></div>`).join("");
   order.forEach(p => label[p.name].style.opacity = look(p.name, year) ? 1 : .3);
   document.querySelectorAll("#track span:not(.num)").forEach(b => b.classList.toggle("on", +b.textContent === year));
 }
@@ -620,7 +612,7 @@ function showYears() {
   legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = .2);
   tourCard.innerHTML = `<div class="caps">${LAST + 1} of ${LAST + 1} · how to read a balloon</div><h2><span class="n">${LAST + 1}</span>Time line</h2>
     <p class="rule"><b>Drag the dot</b> on the time line at the top to pick a year, ${YEARS[0]} to ${YEARS[YEARS.length - 1]}. The balloons move to that year.</p>
-    <p class="tip">The numbers under the chart are the Canadian averages for the year you pick: rent, rent rise and empty homes.</p>
+    <p class="tip">The red dashed line and the dashed circles move too: they show the Canadian average for the year you pick.</p>
     <nav><button class="skip">skip</button><span></span><button class="back">← Back</button><button class="go">Explore →</button></nav>`;
   tourCard.querySelector(".back").onclick = () => showStep(LAST - 1);
   tourCard.querySelector(".go").onclick = endTour;
