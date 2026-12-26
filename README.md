@@ -34,7 +34,7 @@ October 2025:
 
 | Part | Data | How to measure it |
 |---|---|---|
-| Height | 2-bedroom rent change in one year | % axis on the right, dashed line = Canada |
+| Height | 2-bedroom rent change in one year | % axis on the right, dashed line = Canadian average |
 | Size | vacancy rate (all sizes) | dashed outline = Canada's vacancy; bigger than the outline = more empty homes than Canada |
 | Colour | average 2-bedroom rent (CMHC) | $500 steps, matched to the swatches in the legend |
 | Band (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (2-bedrooms) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |

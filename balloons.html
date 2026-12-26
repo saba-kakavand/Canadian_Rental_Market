@@ -500,7 +500,7 @@ const TOUR = [  // [legend key, title, data field, number format, the rule, what
    () => "The red dashed line is the Canadian average. Above it = rent rose faster than the Canadian average."],
   ["SIZE", "Size", "vacancy", v => v.toFixed(1) + "% empty", "The <b>bigger</b> the balloon, the more homes are empty (the vacancy rate).",
    () => "small: few empty homes", () => "big: many empty homes",
-   () => "The dashed ring is Canada's average. Bigger than its ring = more empty homes than the Canadian average."],
+   () => "The dashed ring is the Canadian average. Bigger than the ring = more empty homes than the Canadian average."],
   ["BAND", "Band", "premium", v => pct(v), `The <b>more stripes</b>, the more new tenants pay than people who stayed. 1 stripe = ${BAND_STEP}% more.`,
    v => stripes(v) + ": new tenants pay little extra", v => stripes(v) + ": new tenants pay much more",
    () => "More stripes = moving to a new home costs you more."],
