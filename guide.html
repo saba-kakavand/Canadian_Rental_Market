@@ -22,12 +22,12 @@
   /* one example per line: dot, city, number, what it means */
   .row { display: grid; grid-template-columns: 14px auto auto 1fr; gap: 10px; align-items: baseline; font-size: 15px; padding: 7px 0; border-top: 1px solid #e3eef7; }
   .row i { width: 10px; height: 10px; border-radius: 50%; align-self: center; }
-  .row.low i { background: #3e7fae; } .row.high i { background: #c8553d; }
-  .row.low b { color: #3e7fae; } .row.high b { color: #c8553d; }
+  .row.low i { background: #3e7fae; } .row.high i { background: #b0246a; }
+  .row.low b { color: #3e7fae; } .row.high b { color: #b0246a; }
   .row .val { font-weight: 700; } .row span:last-child { color: var(--muted); }
   .card .note { margin-top: 12px !important; }
   .card .note { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0; }
-  .card b.low { color: #3e7fae; } .card b.high { color: #c8553d; }
+  .card b.low { color: #3e7fae; } .card b.high { color: #b0246a; }
   #text { transition: opacity .25s; }
   /* step dots and buttons */
   nav { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
@@ -66,8 +66,8 @@
 
 <script>
 const DATA = __DATA__;
-const NAVY = "#1d2b4a", MUTED = "#56697f", RED = "#c8553d";
-const RENT_COLORS = ["#f5d9b8", "#e2794f", "#8c2b3a"];       // same colours as the poster: cheap -> expensive
+const NAVY = "#1d2b4a", MUTED = "#56697f", RED = "#b0246a";
+const RENT_COLORS = ["#f8d4e4", "#d63384", "#6b1043"];       // same colours as the poster: cheap -> expensive
 const HAND = [280, 398], GROUND = 480;                       // where the person holds the strings
 const XA = 160, XB = 400;                                    // the two balloons
 

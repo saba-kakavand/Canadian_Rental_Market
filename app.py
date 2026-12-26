@@ -12,7 +12,7 @@ st.set_page_config(page_title="Canada's rental market", page_icon="🎈", layout
 
 DATA_DIR = Path(__file__).parent / "data"
 BIG_CITIES = ["Montréal", "Toronto", "Vancouver", "Calgary", "Edmonton", "Ottawa-Gatineau (Ont. part)"]
-NAVY, ORANGE, GREY, STICK = "#1d2b4a", "#c8553d", "#93a9bd", "#bcd6ea"
+NAVY, ORANGE, GREY, STICK = "#1d2b4a", "#b0246a", "#93a9bd", "#bcd6ea"
 METRICS = {  # label: (column, unit)
     "Average rent, all sizes (estimated)": ("rent_all", "$"),
     "Average 2-bedroom rent": ("rent_2bed", "$"),
