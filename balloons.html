@@ -369,7 +369,7 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16, num = 0) 
   if (examples.length) add(g, "line", {x1: LX - 85, x2: LX + 85, y1: G, y2: G, stroke: "#b8d1e5"});
   // hover a legend part: the tour card explains just that part
   g.insertBefore(add(g, "rect", {x: 0, y: y - 18, width: 240, height: G - y + 38, fill: "transparent"}), g.firstChild);
-  g.onmouseenter = () => peek(title);
+  g.onmouseenter = () => peek(title, g);
   g.onmouseleave = unpeek;
   if (num) {                                               // the tour's step number, at the left end of the examples' base line
     const n = add(g, "g", {class: "num"});
@@ -600,9 +600,21 @@ function fillCard(i, lo, hi) {
   tourCard.querySelector(".skip").onclick = endTour;
 }
 // the card stays in one place: at the top of the chart, right next to the legend
+// beside the legend. In the tour it sits at the top of the chart; when you hover a legend part it lines up with that part.
+// Either way it stays inside the chart and inside the part of the page you can see.
+let anchorY = null;
 function placeCard() {
-  const box = chart.getBoundingClientRect(), k = box.width / W;
-  tourCard.style.left = (box.left + 262 * k) + "px"; tourCard.style.top = (box.top + scrollY + 4) + "px";
+  const box = chart.getBoundingClientRect(), k = box.width / W, h = tourCard.offsetHeight;
+  let top = anchorY === null ? box.top + scrollY + 4 : anchorY - h / 2;
+  top = Math.max(box.top + scrollY + 4, Math.min(top, box.bottom + scrollY - h));
+  let seenTop = scrollY, seenBottom = scrollY + innerHeight;     // what is on screen
+  try {                                                            // inside the app the whole iframe is tall: ask the page around it
+    const f = window.frameElement.getBoundingClientRect();
+    const bar = parent.document.querySelector("header")?.offsetHeight || 0;   // the app's top bar covers the top of the page
+    seenTop = Math.max(0, bar - f.top); seenBottom = Math.min(document.body.scrollHeight, parent.innerHeight - f.top);
+  } catch (e) {}
+  top = Math.max(seenTop + 8, Math.min(top, seenBottom - h - 8));
+  tourCard.style.left = (box.left + 262 * k) + "px"; tourCard.style.top = top + "px";
 }
 function showYears() {
   unfocus(); tags.replaceChildren(); extras.style.opacity = .15;
@@ -617,14 +629,15 @@ function showYears() {
   placeCard();
 }
 let peeking = false;
-function peek(keyName) {
+function peek(keyName, g) {
   const i = TOUR.findIndex(t => t[0] === keyName);
   if (i < 0 || (touring && !peeking) || document.body.classList.contains("intro")) return;
   peeking = touring = true; pinned = null;
+  const r = g.getBoundingClientRect(); anchorY = r.top + scrollY + r.height / 2;
   document.body.classList.add("touring", "peek"); tourCard.style.display = "flex";
   showStep(i);
 }
-function unpeek() { if (peeking) { peeking = false; endTour(); } }
+function unpeek() { if (peeking) { peeking = false; anchorY = null; endTour(); } }
 function startTour() {
   pinned = null; touring = true; extras.style.opacity = .15; document.body.classList.add("touring");
   tourCard.style.display = "flex";
