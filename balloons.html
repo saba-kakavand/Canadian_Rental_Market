@@ -78,6 +78,7 @@
   #tour button { font: 600 12px var(--mono); color: var(--navy); background: #fff; border: 1.5px solid var(--navy); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
   #tour button.go { background: var(--navy); color: #fff; }
   #tour button:disabled { opacity: .3; cursor: default; }
+  body.peek #tour nav, body.peek #track .num { display: none !important; }   /* hovering the legend: just the explanation, no buttons */
   #tour .skip { border: 0; text-decoration: underline; color: var(--muted); padding: 5px 4px; }
   .piece { transform-box: fill-box; transform-origin: center; transition: transform .7s ease-out, opacity .7s; }
   #tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .12s; width: 280px;
@@ -366,6 +367,10 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16, num = 0) 
     add(g, "text", {x, y: G + 13, "text-anchor": "middle", "font-size": 10, fill: "#4b5e74", class: "mono"}, ex.label);
   });
   if (examples.length) add(g, "line", {x1: LX - 85, x2: LX + 85, y1: G, y2: G, stroke: "#b8d1e5"});
+  // hover a legend part: the tour card explains just that part
+  g.insertBefore(add(g, "rect", {x: 0, y: y - 18, width: 240, height: G - y + 38, fill: "transparent"}), g.firstChild);
+  g.onmouseenter = () => peek(title);
+  g.onmouseleave = unpeek;
   if (num) {                                               // the tour's step number, at the left end of the examples' base line
     const n = add(g, "g", {class: "num"});
     add(n, "circle", {cx: LX - 97, cy: G, r: 10, fill: NAVY});
@@ -536,7 +541,7 @@ const tourCard = document.getElementById("tour");
 let tourStep = 0;
 function endTour() {
   if (!touring) return;
-  touring = false; document.body.classList.remove("touring", "years-step"); tourCard.style.display = "none"; tags.replaceChildren(); unfocus();
+  touring = peeking = false; document.body.classList.remove("touring", "years-step", "peek"); tourCard.style.display = "none"; tags.replaceChildren(); unfocus();
   extras.style.opacity = 1; [...extras.children].forEach(el => el.style.opacity = "");
   legend.querySelectorAll("[data-key]").forEach(k => k.style.opacity = 1);
 }
@@ -611,6 +616,15 @@ function showYears() {
   tourCard.querySelector(".skip").onclick = endTour;
   placeCard();
 }
+let peeking = false;
+function peek(keyName) {
+  const i = TOUR.findIndex(t => t[0] === keyName);
+  if (i < 0 || (touring && !peeking) || document.body.classList.contains("intro")) return;
+  peeking = touring = true; pinned = null;
+  document.body.classList.add("touring", "peek"); tourCard.style.display = "flex";
+  showStep(i);
+}
+function unpeek() { if (peeking) { peeking = false; endTour(); } }
 function startTour() {
   pinned = null; touring = true; extras.style.opacity = .15; document.body.classList.add("touring");
   tourCard.style.display = "flex";

@@ -40,7 +40,7 @@ October 2025:
 | Stripes (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (2-bedrooms) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
 | String and sway | stability: change in the 2-bedroom rent increase vs. the year before | the bigger the change, the deeper the string's waves (every string has the same smooth rhythm) and the more the balloon sways: 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend. A dashed string means there's no data for last year's rise, so there's nothing to compare |
 
-After the house bursts, a short tour explains the five measures one at a time: each step lights up the lowest and highest city of the year and the matching part of the legend. The **How to read the balloons** page (the dark button at the end of the top bar) explains the same five measures any time, with a person holding two balloons.
+After the house bursts, a short tour explains the five measures one at a time: each step lights up the lowest and highest city of the year and the matching part of the legend. The **How to read the balloons** page (the dark button at the end of the top bar) explains the same five measures any time, with a person holding two balloons. Hovering a part of the legend shows the tour card for just that part.
 
 The legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data.
 
