@@ -213,10 +213,11 @@ order.forEach((c, i) => { if (i && c.province !== order[i - 1].province) slots.p
 const slotW = (W - LEFT - RIGHT) / slots.length, xOf = {};
 slots.forEach((c, i) => { if (c) xOf[c.name] = LEFT + slotW * (i + .5); });
 
-// size: area grows with vacancy
-const vacMax = Math.max(...vals("vacancy"), .1);
+// size: the fewer empty homes, the bigger the balloon (a tight market is under pressure).
+// The area shrinks evenly from the lowest vacancy of all years (full size) to the highest (rMin).
+const vacMin = Math.min(...vals("vacancy")), vacMax = Math.max(...vals("vacancy"), vacMin + .1);
 const rMax = Math.min(34, Math.max(12, slotW * .85)), rMin = rMax * .35;
-const radius = v => v === null ? rMin : Math.max(rMin, rMax * Math.sqrt(v / vacMax));
+const radius = v => v === null ? rMin : rMax * Math.sqrt(1 - (1 - .35 ** 2) * (v - vacMin) / (vacMax - vacMin));
 
 // height: rent change
 const changes = vals("change").concat(Object.values(DATA.years).map(y => y.canada.change).filter(v => v !== null));
@@ -381,7 +382,7 @@ function drawLegend() {
   add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 630, stroke: NAVY, "stroke-opacity": .5});
   key(24, "HEIGHT", ["higher = bigger rent rise"],
       [0, 3, 6].map((v, i) => ({label: (v ? "+" : "") + v + "%", lift: 4 + i * 20, balloon: {r: 9}})), 62, 16, 1);
-  key(158, "SIZE", ["bigger = more empty homes"],
+  key(158, "SIZE", ["bigger = fewer empty homes"],
       [1, 3, 6].map(v => ({label: v + "%", balloon: {r: radius(v), ringR}})), 54, 16, 2);
   key(286, "COLOUR", ["darker = higher rent"],
       Array.from({length: bins}, (_, i) => ({label: bins > 4 && i % 2 ? "" : moneyK(rentFloor + i * step),
@@ -515,9 +516,9 @@ const TOUR = [  // [legend key, title, data field, number format, the rule, what
   ["HEIGHT", "Height", "change", v => pct(v), "The <b>higher</b> the balloon, the more the rent went up in one year.",
    () => "low balloon: small rise", () => "high balloon: big rise",
    cn => avg(cn.change, v => `Canadian average: <b>${pct(v)}</b>, the red dashed line. Above the line = rent rose faster than the average.`)],
-  ["SIZE", "Size", "vacancy", v => v.toFixed(1) + "% empty", "The <b>bigger</b> the balloon, the more homes are empty (the vacancy rate).",
-   () => "small balloon: few empty homes", () => "big balloon: many empty homes",
-   cn => avg(cn.vacancy, v => `Canadian average: <b>${v.toFixed(1)}% empty</b>. It is the dashed circle around each balloon: a balloon bigger than its dashed circle has more empty homes than the average.`)],
+  ["SIZE", "Size", "vacancy", v => v.toFixed(1) + "% empty", "The <b>bigger</b> the balloon, the <b>fewer</b> homes are empty (the vacancy rate). Homes are hard to find, so the pressure is high.",
+   () => "big balloon: few empty homes", () => "small balloon: many empty homes",
+   cn => avg(cn.vacancy, v => `Canadian average: <b>${v.toFixed(1)}% empty</b>. It is the dashed circle around each balloon: a balloon bigger than its dashed circle has fewer empty homes than the average.`)],
   ["COLOUR", "Colour", "rent", v => money(v), "The <b>higher the rent</b>, the <b>darker</b> the balloon (average rent of a 2-bedroom).",
    () => "light balloon: cheaper", () => "dark balloon: more expensive",
    cn => avg(cn.rent, v => `Canadian average: <b>${money(v)}</b> a month. Each shade is a $${step.toLocaleString("en-CA")} step (see the legend).`)],

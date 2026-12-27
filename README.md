@@ -2,7 +2,7 @@
 
 A Streamlit dashboard of CMHC's *Rental Market Survey* for 43 Canadian cities, from 2022 to 2026. Each city is a balloon that shows five numbers, and hovering it shows that city's story.
 
-This was my Data Visualization Society mentorship project. After a big rent increase, I watched my neighbours move out one by one, and I wanted to know what is really happening in the rent market. My first charts were clear but single-purpose, and I wanted to *feel* the data. Rent should mean home and stability, but it is often unpredictable. I had been making lollipop charts, and when I turned one upright it looked like a balloon: it can inflate when many homes are empty, change colour with the rent, rise with the rent increase, and wobble when the rise jumps around from year to year (its string gets wavier and it sways more).
+This was my Data Visualization Society mentorship project. After a big rent increase, I watched my neighbours move out one by one, and I wanted to know what is really happening in the rent market. My first charts were clear but single-purpose, and I wanted to *feel* the data. Rent should mean home and stability, but it is often unpredictable. I had been making lollipop charts, and when I turned one upright it looked like a balloon: it can inflate when homes are hard to find, change colour with the rent, rise with the rent increase, and wobble when the rise jumps around from year to year (its string gets wavier and it sways more).
 
 The poster opens with a house packed with balloons. Click it and it bursts, and the balloons fly out to their cities. Drag the dot along the time line at the top to move between 2022 and 2026, and the balloons float to their new height.
 
@@ -14,7 +14,7 @@ The poster opens with a house packed with balloons. Click it and it bursts, and 
 
 2022 to 2026, Canada:
 - The 2-bedroom rent rise peaked in 2023 (+8.0%) and has slowed every year since: +5.2%, +5.0%, then +2.6% in 2026.
-- Vacancy went the other way: from 1.5% in 2023 to 4.3% in 2026, so the balloons grow year after year.
+- Vacancy went the other way: from 1.5% in 2023 to 4.3% in 2026, so the balloons shrink year after year.
 - The average 2-bedroom rent still went from $1,302 in 2022 to $1,644 in 2026 (+26%).
 
 October 2026, compared with 2025:
@@ -35,7 +35,7 @@ October 2025:
 | Part | Data | How to measure it |
 |---|---|---|
 | Height | 2-bedroom rent change in one year | % axis on the right, dashed line = Canadian average |
-| Size | vacancy rate (all sizes) | dashed outline = Canada's vacancy; bigger than the outline = more empty homes than Canada |
+| Size | vacancy rate (all sizes) | the fewer empty homes, the bigger the balloon; dashed outline = Canada's vacancy; bigger than the outline = fewer empty homes than Canada |
 | Colour | average 2-bedroom rent (CMHC) | $500 steps, matched to the swatches in the legend |
 | Stripes (diagonal lines, top corner) | how much more new tenants pay than sitting tenants (2-bedrooms) | one line per 10%, rounded (21% = 2 lines); the hover card shows the exact % |
 | String and sway | stability: change in the 2-bedroom rent increase vs. the year before | the bigger the change, the deeper the string's waves (every string has the same smooth rhythm) and the more the balloon sways: 1.5 px of wave depth and 0.5° of sway per point, with examples at 0/2/4 pts in the legend. A dashed string means there's no data for last year's rise, so there's nothing to compare |

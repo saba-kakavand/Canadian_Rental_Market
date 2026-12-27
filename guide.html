@@ -92,7 +92,7 @@ const rentColor = v => {                                     // $500 = lightest,
 
 // ---- the scales: the same rules as the poster, a bit bigger so they are easy to see
 const yOf = v => 260 - v * 18;                               // rent rise -> height (0% at y 260)
-const radius = v => 20 * Math.sqrt(v);                       // vacancy -> size
+const radius = v => 54 * Math.sqrt(Math.max(.12, 1 - .88 * (v - .4) / 6.2));   // vacancy -> size: 0.4% empty = biggest, 6.6% = smallest
 const bandsOf = v => Math.max(0, Math.round(v / 10));        // one line per 10% new tenants pay extra
 const wobbleOf = v => Math.min(v, 8) * 2;                    // string wave depth per point
 const swayOf = v => Math.min(v, 8) * .6;                     // degrees of sway per point
@@ -138,9 +138,9 @@ const STEPS = [
    tip: `Canadian average: <b>${pct(D.canada.change)}</b>, the red dashed line on the chart. Above it = rent rose faster than the average.`},
   {name: "Size", labels: [[s0.name, s0.value + "% empty"], [s1.name, s1.value + "% empty"]],
    a: {r: radius(s0.value), ring: ringC}, b: {r: radius(s1.value), ring: ringC},
-   rule: "The <b>bigger</b> the balloon, the more homes are empty (the vacancy rate).",
-   rows: [[s0.name, s0.value + "% empty", "small balloon: few empty homes"], [s1.name, s1.value + "% empty", "big balloon: many empty homes"]],
-   tip: `Canadian average: <b>${D.canada.vacancy}% empty</b>. It is the dashed circle around each balloon: a balloon bigger than its dashed circle has more empty homes than the average.`},
+   rule: "The <b>bigger</b> the balloon, the <b>fewer</b> homes are empty (the vacancy rate). Homes are hard to find, so the pressure is high.",
+   rows: [[s0.name, s0.value + "% empty", "big balloon: few empty homes"], [s1.name, s1.value + "% empty", "small balloon: many empty homes"]],
+   tip: `Canadian average: <b>${D.canada.vacancy}% empty</b>. It is the dashed circle around each balloon: a balloon bigger than its dashed circle has fewer empty homes than the average.`},
   {name: "Colour", labels: [[c0.name, money(c0.value)], [c1.name, money(c1.value)]], swatches: true,
    a: {color: rentColor(c0.value)}, b: {color: rentColor(c1.value)},
    rule: "The <b>higher the rent</b>, the <b>darker</b> the balloon (average rent of a 2-bedroom).",
