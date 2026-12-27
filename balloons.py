@@ -65,8 +65,8 @@ def city_rows(cities):
             "province": province or "?",
             "order": [PROVINCES.index(province) if province else 99, longitude or 0],
             "change": number(c.rent_change),                         # height
-            "vacancy": number(c.vacancy),                            # size
-            "rent": number(c.rent_2bed),                             # colour
+            "vacancy": number(c.vacancy),                            # colour
+            "rent": number(c.rent_2bed),                             # size
             "premium": number(c.new_tenant_premium),                 # band
             "swing": number(c.stability),                            # string and sway
             # extra lines in the hover card
@@ -111,8 +111,8 @@ def guide_html(cities, national, year):
                 "premium": number(c.new_tenant_premium), "swing": number(c.stability)}
 
     height = pair("rent_change")
-    data = {"year": year, "together": [whole(height[0]["name"]), whole(height[1]["name"])], "height": height, "size": pair("vacancy"), "band": pair("new_tenant_premium"),
-            "colour": pair("rent_2bed"), "string": pair("stability"),
+    data = {"year": year, "together": [whole(height[0]["name"]), whole(height[1]["name"])], "height": height, "size": pair("rent_2bed"), "band": pair("new_tenant_premium"),
+            "colour": pair("vacancy"), "string": pair("stability"),
             "canada": {"change": number(national.rent_change), "vacancy": number(national.vacancy), "rent": number(national.rent_2bed),
                        "premium": number(national.new_tenant_premium), "swing": number(national.stability)}}
     return GUIDE.read_text(encoding="utf-8").replace("__DATA__", json.dumps(data, ensure_ascii=False))

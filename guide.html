@@ -68,7 +68,7 @@
 <script>
 const DATA = __DATA__;
 const NAVY = "#1d2b4a", MUTED = "#56697f", RED = "#c8553d";
-const RENT_COLORS = ["#f5d9b8", "#e2794f", "#8c2b3a"];       // same colours as the poster: cheap -> expensive
+const SHADES = ["#f5d9b8", "#e2794f", "#8c2b3a"];       // same colours as the poster: many empty homes -> few
 const HAND = [280, 398], GROUND = 480;                       // where the person holds the strings
 const XA = 160, XB = 400;                                    // the two balloons
 
@@ -85,18 +85,18 @@ const money = v => "$" + Math.round(v).toLocaleString("en-CA");
 const between = (a, b, t) => a + (b - a) * t;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => "#" + rgb(a).map((v, i) => Math.round(between(v, rgb(b)[i], t)).toString(16).padStart(2, "0")).join("");
-const rentColor = v => {                                     // $500 = lightest, $2,000+ = darkest, like the poster legend
-  const t = Math.max(0, Math.min(1, (v - 500) / 1500));
-  return t < .5 ? mix(RENT_COLORS[0], RENT_COLORS[1], t * 2) : mix(RENT_COLORS[1], RENT_COLORS[2], t * 2 - 1);
+const vacColor = v => {                                      // one shade per 1% empty: 0% = darkest, 5%+ = lightest, like the poster
+  const t = 1 - Math.min(5, Math.floor(v)) / 5;
+  return t < .5 ? mix(SHADES[0], SHADES[1], t * 2) : mix(SHADES[1], SHADES[2], t * 2 - 1);
 };
 
 // ---- the scales: the same rules as the poster, a bit bigger so they are easy to see
 const yOf = v => 260 - v * 18;                               // rent rise -> height (0% at y 260)
-const radius = v => 54 * Math.sqrt(Math.max(.12, 1 - .88 * (v - .4) / 6.2));   // vacancy -> size: 0.4% empty = biggest, 6.6% = smallest
+const radius = v => v / 45;                                  // rent -> size: twice the rent = twice as wide
 const bandsOf = v => Math.max(0, Math.round(v / 10));        // one line per 10% new tenants pay extra
 const wobbleOf = v => Math.min(v, 8) * 2;                    // string wave depth per point
 const swayOf = v => Math.min(v, 8) * .6;                     // degrees of sway per point
-const PLAIN = {y: 170, r: 40, color: RENT_COLORS[1], bands: 0, wobble: 0, sway: 0, ring: 0};
+const PLAIN = {y: 170, r: 40, color: SHADES[1], bands: 0, wobble: 0, sway: 0, ring: 0};
 
 // ---- one balloon: string from the hand, knot, body, band lines, dashed Canada ring
 let clip = 0;
@@ -126,8 +126,8 @@ function balloon(parent, x, b) {
 
 // ---- the steps: what each balloon looks like, and what the card says
 const D = DATA, [h0, h1] = D.height, [s0, s1] = D.size, [b0, b1] = D.band, [c0, c1] = D.colour, [w0, w1] = D.string;
-const ringC = radius(D.canada.vacancy);
-const whole = c => ({y: yOf(c.change), r: radius(c.vacancy), color: rentColor(c.rent), bands: bandsOf(c.premium ?? 0),
+const ringC = radius(D.canada.rent);
+const whole = c => ({y: yOf(c.change), r: radius(c.rent), color: vacColor(c.vacancy), bands: bandsOf(c.premium ?? 0),
                      wobble: wobbleOf(c.swing ?? 0), sway: swayOf(c.swing ?? 0), ring: ringC});
 const lines = b => b === 1 ? "1 stripe" : (b || "no") + " stripes";
 const STEPS = [
@@ -136,16 +136,16 @@ const STEPS = [
    rule: "The <b>higher</b> the balloon, the more the rent went up in one year.",
    rows: [[h0.name, pct(h0.value), "low balloon: small rise"], [h1.name, pct(h1.value), "high balloon: big rise"]],
    tip: `Canadian average: <b>${pct(D.canada.change)}</b>, the red dashed line on the chart. Above it = rent rose faster than the average.`},
-  {name: "Size", labels: [[s0.name, s0.value + "% empty"], [s1.name, s1.value + "% empty"]],
+  {name: "Size", labels: [[s0.name, money(s0.value)], [s1.name, money(s1.value)]],
    a: {r: radius(s0.value), ring: ringC}, b: {r: radius(s1.value), ring: ringC},
-   rule: "The <b>bigger</b> the balloon, the <b>fewer</b> homes are empty (the vacancy rate). Homes are hard to find, so the pressure is high.",
-   rows: [[s0.name, s0.value + "% empty", "big balloon: few empty homes"], [s1.name, s1.value + "% empty", "small balloon: many empty homes"]],
-   tip: `Canadian average: <b>${D.canada.vacancy}% empty</b>. It is the dashed circle around each balloon: a balloon bigger than its dashed circle has fewer empty homes than the average.`},
-  {name: "Colour", labels: [[c0.name, money(c0.value)], [c1.name, money(c1.value)]], swatches: true,
-   a: {color: rentColor(c0.value)}, b: {color: rentColor(c1.value)},
-   rule: "The <b>higher the rent</b>, the <b>darker</b> the balloon (average rent of a 2-bedroom).",
-   rows: [[c0.name, money(c0.value), "light balloon: cheaper"], [c1.name, money(c1.value), "dark balloon: more expensive"]],
-   tip: `Canadian average: <b>${money(D.canada.rent)}</b> a month. Each shade is a $500 step.`},
+   rule: "The <b>bigger</b> the balloon, the more expensive the rent (average 2-bedroom). A $2,000 balloon is twice as wide as a $1,000 one.",
+   rows: [[s0.name, money(s0.value), "small balloon: cheaper"], [s1.name, money(s1.value), "big balloon: more expensive"]],
+   tip: `Canadian average: <b>${money(D.canada.rent)}</b>. It is the dashed circle around each balloon: a balloon bigger than its dashed circle is more expensive than the average.`},
+  {name: "Colour", labels: [[c0.name, c0.value + "% empty"], [c1.name, c1.value + "% empty"]], swatches: true,
+   a: {color: vacColor(c0.value)}, b: {color: vacColor(c1.value)},
+   rule: "The <b>darker</b> the balloon, the <b>fewer</b> homes are empty (the vacancy rate). Homes are hard to find.",
+   rows: [[c0.name, c0.value + "% empty", "dark balloon: few empty homes"], [c1.name, c1.value + "% empty", "light balloon: many empty homes"]],
+   tip: `Canadian average: <b>${D.canada.vacancy}% empty</b>. Each shade is a 1% step.`},
   {name: "Stripes", labels: [[b0.name, pct(b0.value)], [b1.name, pct(b1.value)]],
    a: {bands: bandsOf(b0.value)}, b: {bands: bandsOf(b1.value)},
    rule: "The <b>more stripes</b>, the more new tenants pay than people who stayed. 1 stripe = 10% more: for example, +20% means someone who just moved in pays 20% more than a neighbour who stayed.",
@@ -176,9 +176,9 @@ function draw(a, b, step) {
     add(scene, "line", {x1: 60, x2: 520, y1: yOf(D.canada.change), y2: yOf(D.canada.change), stroke: RED, "stroke-dasharray": "6 5"});
     add(scene, "text", {x: 520, y: yOf(D.canada.change) - 6, "font-size": 11, fill: RED, "text-anchor": "end", "font-weight": 600}, "Canada " + pct(D.canada.change));
   }
-  if (step.swatches) [500, 1000, 1500, 2000].forEach((v, i) => {
-    add(scene, "circle", {cx: 330 + i * 52, cy: GROUND - 26, r: 9, fill: rentColor(v)});
-    add(scene, "text", {x: 330 + i * 52, y: GROUND - 6, "font-size": 10, fill: MUTED, "text-anchor": "middle"}, v < 1000 ? "$500" : "$" + v / 1000 + "k");
+  if (step.swatches) [0, 1, 2, 3, 4, 5].forEach((v, i) => {
+    add(scene, "circle", {cx: 325 + i * 36, cy: GROUND - 26, r: 9, fill: vacColor(v)});
+    add(scene, "text", {x: 325 + i * 36, y: GROUND - 6, "font-size": 10, fill: MUTED, "text-anchor": "middle"}, v < 5 ? v + "%" : "5%+");
   });
   [[XA, a, step.labels[0]], [XB, b, step.labels[1]]].forEach(([x, look, [name, value]]) => {
     const g = add(scene, "g", {class: "sway", style: `--sway:${look.sway}`});

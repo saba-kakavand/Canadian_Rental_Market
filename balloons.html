@@ -109,8 +109,7 @@ const DATA = __DATA__;
 
 // ---- settings
 const W = 1440, LEFT = 290, RIGHT = 80, TOP = 110, GROUND = 460;   // legend column on the left, callouts on top
-const RENT_COLORS = ["#f5d9b8", "#e2794f", "#8c2b3a"];   // cheap -> expensive
-const RENT_STEPS = [100, 200, 250, 500, 1000];            // colour step choices, in $
+const SHADES = ["#f5d9b8", "#e2794f", "#8c2b3a"];        // many empty homes -> few
 const NAVY = "#1d2b4a", ORANGE = "#c8553d", MUTED = "#56697f", GREY = "#c4d3df";
 const WOBBLE_PX_PER_POINT = 1.5, WOBBLE_MAX_POINTS = 8;   // string wave depth
 const WAVE_PX = 28;                                       // length of one wave, the same for every string
@@ -139,7 +138,7 @@ function mix(a, b, t) {
   const [x, y] = [rgb(a), rgb(b)];
   return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t))})`;
 }
-const rentColor = t => t < .5 ? mix(RENT_COLORS[0], RENT_COLORS[1], t * 2) : mix(RENT_COLORS[1], RENT_COLORS[2], t * 2 - 1);
+const shade = t => t < .5 ? mix(SHADES[0], SHADES[1], t * 2) : mix(SHADES[1], SHADES[2], t * 2 - 1);   // 0 = light, 1 = dark
 
 function balloonPath(x, y, r) {
   return `M ${x} ${y - 1.1 * r} C ${x + .62 * r} ${y - 1.1 * r}, ${x + r} ${y - .68 * r}, ${x + r} ${y - .15 * r}
@@ -196,13 +195,6 @@ const yearData = y => DATA.years[y];
 const everyCity = Object.values(DATA.years).flatMap(y => y.cities);
 const vals = key => everyCity.map(c => c[key]).filter(v => v !== null);
 
-const rentMin = Math.min(...vals("rent")), rentMax = Math.max(...vals("rent"));
-const step = RENT_STEPS.find(s => s >= (rentMax - rentMin) / 6) || 1000;
-const rentFloor = Math.floor(rentMin / step) * step;
-const bins = Math.max(1, Math.ceil((rentMax + 1 - rentFloor) / step));
-const binColor = i => rentColor(bins === 1 ? .5 : i / (bins - 1));
-const rentFill = v => v === null ? GREY : binColor(Math.min(bins - 1, Math.floor((v - rentFloor) / step)));
-
 // x: one fixed slot per city that has data in any year (west -> east), an empty slot between provinces,
 // so a balloon stays in the same place when the year changes
 const places = {};
@@ -213,11 +205,10 @@ order.forEach((c, i) => { if (i && c.province !== order[i - 1].province) slots.p
 const slotW = (W - LEFT - RIGHT) / slots.length, xOf = {};
 slots.forEach((c, i) => { if (c) xOf[c.name] = LEFT + slotW * (i + .5); });
 
-// size: the fewer empty homes, the bigger the balloon (a tight market is under pressure).
-// The area shrinks evenly from the lowest vacancy of all years (full size) to the highest (rMin).
-const vacMin = Math.min(...vals("vacancy")), vacMax = Math.max(...vals("vacancy"), vacMin + .1);
-const rMax = Math.min(34, Math.max(12, slotW * .85)), rMin = rMax * .35;
-const radius = v => v === null ? rMin : rMax * Math.sqrt(1 - (1 - .35 ** 2) * (v - vacMin) / (vacMax - vacMin));
+// size: the rent. Twice the rent = twice as wide
+const rentMax = Math.max(...vals("rent"));
+const rMax = Math.min(34, Math.max(12, slotW * 1.05)), rMin = rMax * .35;
+const radius = v => v === null ? rMin : rMax * v / rentMax;
 
 // height: rent change
 const changes = vals("change").concat(Object.values(DATA.years).map(y => y.canada.change).filter(v => v !== null));
@@ -225,6 +216,9 @@ const lo = Math.min(0, ...changes), hi = Math.max(1, ...changes);
 const yTop = TOP + rMax * 1.2, yBottom = GROUND - rMax * 1.3 - 20;
 const yOf = v => yBottom - (v - lo) / (hi - lo) * (yBottom - yTop);
 
+// colour: one shade per 1% of empty homes, the fewer the darker; 5% and more share the lightest shade
+const VAC = [0, 1, 2, 3, 4, 5].map(i => [shade(1 - i / 5), i < 5 ? i + "%" : "5%+"]);
+const vacFill = v => v === null ? GREY : VAC[Math.min(5, Math.floor(v))][0];
 const wobbleOf = s => Math.min(s, WOBBLE_MAX_POINTS) * WOBBLE_PX_PER_POINT;
 const bandOf = p => p === null || p <= 0 ? 0 : Math.round(p / BAND_STEP);
 const swayOf = s => Math.min(s, WOBBLE_MAX_POINTS) * SWAY_DEG_PER_POINT;
@@ -279,11 +273,11 @@ order.forEach(place => {
 function look(name, y) {
   const c = yearData(y).cities.find(c => c.name === name);
   if (!c || c.change === null) return null;
-  return {c, x: xOf[name], y: yOf(c.change), r: radius(c.vacancy), color: rentFill(c.rent),
+  return {c, x: xOf[name], y: yOf(c.change), r: radius(c.rent), color: vacFill(c.vacancy),
           wobble: c.swing === null ? 0 : wobbleOf(c.swing), noSwing: c.swing === null,
           bandLines: bandOf(c.premium), sway: c.swing === null ? 0 : swayOf(c.swing)};
 }
-const ringOf = y => yearData(y).canada.vacancy === null ? null : radius(yearData(y).canada.vacancy);
+const ringOf = y => yearData(y).canada.rent === null ? null : radius(yearData(y).canada.rent);
 
 // Draw every balloon. `looks` = {name: look}; `still` = no sway and no hover (used while animating).
 const balloonEl = {};
@@ -348,7 +342,7 @@ function story(c) {
 }
 
 // ---- legend: a column on the left, one short explanation per part, examples at the chart's real scale
-const LX = 120, mid = RENT_COLORS[1];
+const LX = 120, mid = SHADES[1];
 function key(y, title, lines, examples = [], groundGap = 0, lift = 16, num = 0) {
   const g = add(legend, "g", {"data-key": title, style: "transition: opacity .3s"});
   add(g, "text", {x: LX, y, "text-anchor": "middle", "font-size": 11, "font-weight": 600,
@@ -382,11 +376,10 @@ function drawLegend() {
   add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 630, stroke: NAVY, "stroke-opacity": .5});
   key(24, "HEIGHT", ["higher = bigger rent rise"],
       [0, 3, 6].map((v, i) => ({label: (v ? "+" : "") + v + "%", lift: 4 + i * 20, balloon: {r: 9}})), 62, 16, 1);
-  key(158, "SIZE", ["bigger = fewer empty homes"],
-      [1, 3, 6].map(v => ({label: v + "%", balloon: {r: radius(v), ringR}})), 54, 16, 2);
-  key(286, "COLOUR", ["darker = higher rent"],
-      Array.from({length: bins}, (_, i) => ({label: bins > 4 && i % 2 ? "" : moneyK(rentFloor + i * step),
-                                             balloon: {color: binColor(i), r: 9}})), 34, 16, 3);
+  key(158, "SIZE", ["bigger = more expensive"],
+      [1000, 1500, 2000].map(v => ({label: moneyK(v), balloon: {r: radius(v), ringR}})), 54, 16, 2);
+  key(286, "COLOUR", ["darker = fewer empty homes"],
+      VAC.map(([color, label]) => ({label, balloon: {color, r: 9}})), 34, 16, 3);
   key(392, "STRIPES", [`1 stripe = new tenants +${BAND_STEP}%`],
       [10, 20, 30].map(p => ({label: p + "%", balloon: {r: 14, bandLines: bandOf(p)}})), 50, 16, 4);
   key(518, "STRING & SWAY", ["wavier = rise changed more"],
@@ -429,7 +422,7 @@ function drawExtras() {
     stories[i].x = Math.min(stories[i].x, limit - BOX_W);
   }
   stories.forEach(st => {
-    const cx = xOf[st.c.name], topY = yOf(st.c.change) - 1.1 * radius(st.c.vacancy) - 4;
+    const cx = xOf[st.c.name], topY = yOf(st.c.change) - 1.1 * radius(st.c.rent) - 4;
     const bx = Math.max(st.x + 10, Math.min(cx, st.x + BOX_W - 10));
     add(extras, "path", {d: `M ${bx} ${BOX_Y + BOX_H} V ${BOX_Y + BOX_H + 10} L ${cx} ${BOX_Y + BOX_H + 22} V ${topY}`,
                          fill: "none", stroke: NAVY, "stroke-width": .8, "stroke-opacity": .6});
@@ -516,12 +509,12 @@ const TOUR = [  // [legend key, title, data field, number format, the rule, what
   ["HEIGHT", "Height", "change", v => pct(v), "The <b>higher</b> the balloon, the more the rent went up in one year.",
    () => "low balloon: small rise", () => "high balloon: big rise",
    cn => avg(cn.change, v => `Canadian average: <b>${pct(v)}</b>, the red dashed line. Above the line = rent rose faster than the average.`)],
-  ["SIZE", "Size", "vacancy", v => v.toFixed(1) + "% empty", "The <b>bigger</b> the balloon, the <b>fewer</b> homes are empty (the vacancy rate). Homes are hard to find, so the pressure is high.",
-   () => "big balloon: few empty homes", () => "small balloon: many empty homes",
-   cn => avg(cn.vacancy, v => `Canadian average: <b>${v.toFixed(1)}% empty</b>. It is the dashed circle around each balloon: a balloon bigger than its dashed circle has fewer empty homes than the average.`)],
-  ["COLOUR", "Colour", "rent", v => money(v), "The <b>higher the rent</b>, the <b>darker</b> the balloon (average rent of a 2-bedroom).",
-   () => "light balloon: cheaper", () => "dark balloon: more expensive",
-   cn => avg(cn.rent, v => `Canadian average: <b>${money(v)}</b> a month. Each shade is a $${step.toLocaleString("en-CA")} step (see the legend).`)],
+  ["SIZE", "Size", "rent", v => money(v), "The <b>bigger</b> the balloon, the more expensive the rent (average 2-bedroom). A $2,000 balloon is twice as wide as a $1,000 one.",
+   () => "small balloon: cheaper", () => "big balloon: more expensive",
+   cn => avg(cn.rent, v => `Canadian average: <b>${money(v)}</b>, the dashed circle around each balloon: a balloon bigger than its dashed circle is more expensive than the average.`)],
+  ["COLOUR", "Colour", "vacancy", v => v.toFixed(1) + "% empty", "The <b>darker</b> the balloon, the <b>fewer</b> homes are empty (the vacancy rate). Homes are hard to find.",
+   () => "dark balloon: homes are hard to find", () => "light balloon: many empty homes",
+   cn => avg(cn.vacancy, v => `Canadian average: <b>${v.toFixed(1)}% empty</b>. Each shade is a 1% step.`)],
   ["STRIPES", "Stripes", "premium", v => pct(v), `The <b>more stripes</b>, the more new tenants pay than people who stayed. 1 stripe = ${BAND_STEP}% more: for example, +20% means someone who just moved in pays 20% more than a neighbour who stayed.`,
    v => stripes(v) + ": new tenants pay about the same", v => stripes(v) + ": new tenants pay a lot more",
    cn => avg(cn.premium, v => `Canadian average: <b>${pct(v)}</b>. Moving into a new apartment usually costs more than staying.`)],
@@ -554,8 +547,10 @@ function showStep(i) {
   const tag = c => { const b = looks[c.name], w = `${c.name} ${fmt(c[field])}`.length * 7.4 + 18;
                      return {x: b.x, y: b.y - 1.15 * b.r - 34, w}; };
   const gap = (a, b) => Math.abs(looks[a.name].x - looks[b.name].x);
-  const roomy = (a, b) => { const p = tag(a), r = tag(b);   // the two tags must not touch
-                            return gap(a, b) >= 60 && (Math.abs(p.y - r.y) > 28 || gap(a, b) >= (p.w + r.w) / 2 + 12); };
+  const covers = (a, b) => { const t = tag(a), q = looks[b.name];   // a's tag lies over b's balloon
+                             return Math.abs(t.x - q.x) < t.w / 2 + q.r && t.y < q.y + q.r && t.y + 24 > q.y - 1.1 * q.r; };
+  const roomy = (a, b) => { const p = tag(a), r = tag(b);   // the two tags must not touch, or cover the other balloon
+                            return !covers(a, b) && !covers(b, a) && gap(a, b) >= 60 && (Math.abs(p.y - r.y) > 28 || gap(a, b) >= (p.w + r.w) / 2 + 12); };
   // only cities the card does not cover (the card stays put, next to the legend)
   const box = chart.getBoundingClientRect(), k = box.width / W, card = tourCard.getBoundingClientRect();
   const clear = c => { const t = tag(c), b = looks[c.name];
@@ -565,9 +560,9 @@ function showStep(i) {
   // the best pair: a big difference in the number, but standing fairly close together
   const range = free[free.length - 1][field] - free[0][field] || 1;
   const score = (a, b) => (b[field] - a[field]) / range - gap(a, b) / W * .8;
-  let lo = free[0], hi = free[free.length - 1];
+  let lo = free[0], hi = free[free.length - 1], top = -Infinity;   // these two only stay if no pair is roomy
   free.forEach((a, m) => free.slice(m + 1).forEach(b => {
-    if (b[field] > a[field] && roomy(a, b) && score(a, b) > score(lo, hi)) [lo, hi] = [a, b];
+    if (b[field] > a[field] && roomy(a, b) && score(a, b) > top) [lo, hi, top] = [a, b, score(a, b)];
   }));
   unfocus(); chart.classList.add("focus");                 // light up the two cities, dim the rest
   [lo, hi].forEach(c => { balloonEl[c.name].classList.add("on"); label[c.name].classList.add("on"); });
