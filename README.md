@@ -126,6 +126,8 @@ Canada Mortgage and Housing Corporation (CMHC), *Rental Market Survey, Canada*. 
 
 When I was checking the data I found myself lost in numbers. My first charts in the [notebook](notebooks/cmhc_analysis.ipynb) were the usual ones: a lollipop for ranking, a boxplot for distribution and a scatter plot for correlation. They answered questions, but they didn't give me a feeling for what is happening in the rent market. So I sketched a chart where each city is a balloon: colour for rent, size for vacancy, height for the rent rise and a wavy string for stability.
 
+In the sketches, more empty homes made a bigger balloon. I flipped that later: the big balloons hung low and the small ones floated high, which felt wrong. Now a balloon inflates when homes are hard to find.
+
 ![My first sketch](docs/sketch.png)
 
 ## Thanks
