@@ -91,7 +91,7 @@
   #tip .sizes { width: 100%; border-collapse: collapse; margin-top: 4px; }
   #tip .sizes td { text-align: center; font-size: 11px; color: var(--muted); }
   #tip .sizes b { display: block; color: var(--navy); font-size: 14px; }
-  /* phones: no tour and no legend. You pick a few cities and see them side by side, with their numbers below */
+  /* phones: no tour and no legend. You pick a few cities and see them side by side, with a table of their numbers below */
   #phone { display: none; }
   @media (max-width: 700px), (max-width: 950px) and (pointer: coarse) {   /* the second part: a phone held sideways */
     header { padding: 6px 14px 0; } h1 { font-size: 22px; text-wrap: balance; } .hint { display: none; }
@@ -104,9 +104,16 @@
            border-radius: 12px; padding: 0 12px; }           /* 16px: smaller text makes iPhones zoom in */
     #add:disabled { opacity: .55; }
     #numbers { display: grid; text-align: center; padding: 0 1.5% 0 9%; }            /* the same columns as the balloons above */
-    #numbers b { font-size: 14px; } #numbers .name { font: 700 12px/1.2 var(--sans); color: var(--navy); background: none; border: 0; padding: 6px 1px; min-height: 44px; display: flex; flex-direction: column; align-items: center; }
+    #numbers .name { font: 700 12px/1.2 var(--sans); color: var(--navy); background: none; border: 0; padding: 6px 1px; min-height: 44px; display: flex; flex-direction: column; align-items: center; }
     #numbers .name i { font: 700 13px var(--sans); color: var(--muted); margin-top: 3px; }   /* the little x that removes the city */
-    #numbers .what { grid-column: 1 / -1; margin: 9px 0 1px -9%; padding-top: 7px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+    #table { width: 100%; border-collapse: collapse; margin-top: 12px; background: rgba(255,255,255,.75); border-radius: 14px; font-size: min(14px, 3.5vw); }   /* a bit smaller on narrow phones */
+    #table th, #table td { padding: 11px 1vw; text-align: right; font-weight: 600; white-space: nowrap; }
+    #table th { text-align: left; padding-left: 12px; font-weight: 700; } #table td:last-child { padding-right: 12px; }
+    #table th span { display: inline-block; vertical-align: middle; max-width: 24vw; white-space: normal; line-height: 1.2; font-size: min(13px, 3.3vw); }
+    #table th i { display: inline-block; vertical-align: middle; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; }   /* the colour of the city's balloon */
+    #table tbody tr { border-top: 1px solid #dbe8f2; } #table tbody tr:last-child { color: #c8553d; }                                  /* Canada: the colour of its dashed line */
+    #table thead td { font-size: min(11px, 2.9vw); line-height: 1.25; white-space: normal; color: var(--navy); vertical-align: bottom; }
+    #table thead i { display: block; font-style: normal; font-weight: 400; color: var(--muted); }
   }
 </style>
 </head>
@@ -123,6 +130,7 @@
   <select id="add" aria-label="Add a city"></select>
   <svg id="few" viewBox="0 0 390 292" style="margin-top: 10px"></svg>
   <div id="numbers"></div>
+  <table id="table"></table>
 </div>
 <div id="tip"></div>
 <div id="tour"></div>
@@ -527,24 +535,28 @@ function moveFew() {
 function drawPicker(names) {
   const full = names.length >= MAX_PICKED;
   addCity.disabled = full;
-  addCity.innerHTML = `<option value="">${full ? `${MAX_PICKED} cities is the most: tap a ✕ to remove one` : "+ Add your city"}</option>`
+  addCity.innerHTML = `<option value="">${full ? `${MAX_PICKED} cities max: tap ✕ to remove` : "+ Add your city"}</option>`
     + DATA.provinces.map(p => {
         const free = order.filter(c => c.province === p && !picked.includes(c.name)).map(c => c.name).sort((a, b) => a.localeCompare(b));
         return free.length ? `<optgroup label="${p}">${free.map(n => `<option value="${esc(n)}">${esc(shortName(n))}</option>`).join("")}</optgroup>` : "";
       }).join("");
-  // the numbers under each balloon, with the part of the balloon that shows them
-  const row = (title, f) => `<div class="what">${title}</div>` + names.map(name => { const b = look(name, year); return `<b>${b ? f(b.c) : "–"}</b>`; }).join("");
+  // the city names under the balloons
   const box = document.getElementById("numbers");
   box.style.gridTemplateColumns = `repeat(${Math.max(1, names.length)}, minmax(0, 1fr))`;
   box.innerHTML = !names.length ? "Add a city to see its balloon." : names.map(name => {
       // long words get smaller letters, so they fit in their column
       const word = Math.max(...shortName(name).split(/[ -]/).map(w => w.length)) + 1, column = Math.min(innerWidth, 520) * .86 / names.length;
       return `<button class="name" data-city="${esc(name)}" aria-label="Remove ${esc(name)}" style="font-size:${Math.max(8, Math.min(12, column / (word * .62)))}px">${esc(shortName(name))}<i>✕</i></button>`;
-    }).join("")
-    + row("<b>Height</b> · rent rise in one year", c => pct(c.change))
-    + row("<b>Size</b> · average 2-bedroom rent", c => c.rent === null ? "–" : money(c.rent))
-    + row("<b>Colour</b> · empty homes (darker = fewer)", c => c.vacancy === null ? "–" : c.vacancy.toFixed(1) + "%")
-    + row("<b>Stripes</b> · what new tenants pay extra", c => c.premium === null ? "–" : (c.premium > 0 ? "+" : "") + c.premium.toFixed(0) + "%");
+    }).join("");
+  // the table: one row per city, one column per part of the balloon, and Canada at the end to compare with
+  const {canada} = yearData(year), cell = (v, f) => `<td>${v === null || v === undefined ? "–" : f(v)}</td>`;
+  const row = (label, c, dot = "") => `<tr><th>${dot}${label}</th>${cell(c?.change, pct)}${cell(c?.rent, money)}`
+    + `${cell(c?.vacancy, v => v.toFixed(1) + "%")}${cell(c?.premium, v => (v > 0 ? "+" : "") + v.toFixed(0) + "%")}</tr>`;
+  document.getElementById("table").innerHTML = !names.length ? "" :
+    `<thead><tr><th></th><td>Rent rise<i>height</i></td><td>Rent<i>size</i></td><td>Empty homes<i>colour</i></td><td>New tenants<i>stripes</i></td></tr></thead><tbody>`
+    + names.map(name => { const b = look(name, year);
+        return row(`<span>${esc(shortName(name))}</span>`, b?.c, `<i style="background:${b ? b.color : GREY}"></i>`); }).join("")
+    + row("<span>Canada</span>", canada, "<i></i>") + "</tbody>";
 }
 document.getElementById("numbers").onclick = e => {          // tap a name to remove that city
   const name = e.target.closest(".name")?.dataset.city;

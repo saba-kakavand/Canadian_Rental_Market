@@ -149,18 +149,20 @@ pages = [st.Page(poster_page, title="Balloons", icon="🎈", default=True),
          st.Page(guide_page, title="How to read the balloons", url_path="how-to-read")]
 page = st.navigation(pages, position="top")
 
-# phones: Streamlit hides the top bar behind a ">>" there, so show the same three links on the page (768px is its limit)
+# phones: Streamlit hides the top bar behind a ">>" there (768px is its limit). Show two links on the page instead:
+# the balloons and how to read them. "Dig deeper" is only for bigger screens.
 st.html("""<style>.st-key-phone_links { display: none; }
 @media (max-width: 768px) {
   .st-key-phone_links { display: flex; flex-wrap: nowrap; justify-content: center; gap: 4px; }
   .st-key-phone_links p { font-size: min(14px, 3.6vw) !important; white-space: nowrap; }
   .st-key-phone_links a { padding: 4px 6px; }
   [data-testid='stMainBlockContainer'] { padding: 4.4rem .75rem 2rem !important; }
+  [data-testid="stExpandSidebarButton"] { display: none !important; }
   .modebar { display: none !important; }
   [data-testid='stMainBlockContainer'] [data-testid='stIFrame'] { width: 100vw !important; margin-left: -.75rem; }
 }</style>""")
 with st.container(key="phone_links", horizontal=True):
-    for p, label in zip(pages, ["Balloons", "Dig deeper", "How to read?"]):
-        st.page_link(p, label=label)
+    st.page_link(pages[0], label="Balloons")
+    st.page_link(pages[2], label="How to read a balloon")
 
 page.run()
