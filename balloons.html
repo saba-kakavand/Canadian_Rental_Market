@@ -111,7 +111,7 @@
     #numbers { background: rgba(255,255,255,.75); border-radius: 14px; margin-top: 8px; }
     #numbers div + div { border-top: 1px solid #dbe8f2; }
     #numbers b { font-size: min(14.5px, 3.6vw); font-weight: 600; padding: 12px 0; }
-    #numbers span { text-align: left; padding: 9px 0 9px 2.2vw; font-size: min(2.75vw, 11.5px); font-weight: 700; line-height: 1.35; white-space: nowrap; }
+    #numbers span { text-align: left; padding: 9px 0 9px 1.8vw; font-size: min(2.65vw, 11.5px); font-weight: 700; line-height: 1.35; white-space: nowrap; }
     #numbers i { display: block; font-style: normal; font-weight: 400; color: var(--muted); }   /* the part of the balloon that shows it */
   }
 </style>
@@ -486,7 +486,7 @@ const between = (a, b, t) => a + (b - a) * t;
 function looksOf(y) { return Object.fromEntries(order.map(p => [p.name, look(p.name, y)])); }
 
 // ---- phones: pick up to 5 cities and see them side by side
-const MAX_PICKED = 5, FEW = {left: 86, right: 384, top: 52, ground: 288};   // the small chart, in its own units
+const MAX_PICKED = 5, FEW = {edge: 8, line: 34, left: 86, right: 384, top: 52, ground: 288};   // the small chart, in its own units: % labels at edge, lines from line, balloons from left
 let picked = ["Vancouver", "Calgary", "Toronto", "Montréal"].filter(name => xOf[name]);
 let fewNow = {}, fewRun = 0;                               // the balloons as they are drawn now; the number of the last move
 const few = document.getElementById("few"), addCity = document.getElementById("add");
@@ -497,14 +497,14 @@ function drawFew(looks, still) {
   const {canada} = yearData(year);
   few.replaceChildren();
   [0, 5, 10].forEach(v => {
-    add(few, "line", {x1: FEW.left, x2: FEW.right, y1: fewY(v), y2: fewY(v), stroke: "#b8d1e5", "stroke-dasharray": v ? "1 5" : "none"});
-    add(few, "text", {x: FEW.left - 5, y: fewY(v) + 4, "text-anchor": "end", "font-size": 11, fill: MUTED, class: "mono"}, v + "%");
+    add(few, "line", {x1: FEW.line, x2: FEW.right, y1: fewY(v), y2: fewY(v), stroke: "#b8d1e5", "stroke-dasharray": v ? "1 5" : "none"});
+    add(few, "text", {x: FEW.edge, y: fewY(v) + 4, "font-size": 11, fill: MUTED, class: "mono"}, v + "%");
   });
-  add(few, "line", {x1: FEW.left, x2: FEW.right, y1: FEW.ground, y2: FEW.ground, stroke: "#9dbad1"});
+  add(few, "line", {x1: FEW.line, x2: FEW.right, y1: FEW.ground, y2: FEW.ground, stroke: "#9dbad1"});
   if (canada.change !== null) {
     const y = fewY(canada.change);
-    add(few, "line", {x1: FEW.left, x2: FEW.right, y1: y, y2: y, stroke: ORANGE, "stroke-dasharray": "6 5"});
-    add(few, "text", {x: FEW.left, y: 14, "font-size": 12, "font-weight": 600, fill: ORANGE}, `- - Canadian average ${pct(canada.change)}`);
+    add(few, "line", {x1: FEW.line, x2: FEW.right, y1: y, y2: y, stroke: ORANGE, "stroke-dasharray": "6 5"});
+    add(few, "text", {x: FEW.edge, y: 14, "font-size": 12, "font-weight": 600, fill: ORANGE}, `- - Canadian average ${pct(canada.change)}`);
   }
   Object.values(looks).forEach((b, i) => {
     const g = add(few, "g", {class: still ? "" : "sway"});
