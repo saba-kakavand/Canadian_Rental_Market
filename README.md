@@ -42,7 +42,7 @@ October 2025:
 
 After the house bursts, a short tour explains the five measures one at a time: each step lights up the lowest and highest city of the year and the matching part of the legend. The **How to read the balloons** page (the dark button at the end of the top bar) explains the same five measures any time, with a person holding two balloons. Hovering a part of the legend shows the tour card for just that part.
 
-On a phone the chart keeps a readable size and you swipe it from west to east, the legend sits below it, and a tap opens a city's card. On a laptop the legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data.
+On a phone there is no legend or tour: you pick up to 5 cities and see their balloons side by side, with the numbers below. On a laptop the legend is the column on the left. The boxes above the balloons point at the year's clearest stories: biggest rise, most expensive, most empty homes and most wobbly. They're picked from the data.
 
 Hovering a balloon shows the exact numbers, last year's rise, how many homes got a new tenant, and the average rent for each apartment size:
 

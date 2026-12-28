@@ -153,7 +153,8 @@ page = st.navigation(pages, position="top")
 st.html("""<style>.st-key-phone_links { display: none; }
 @media (max-width: 768px) {
   .st-key-phone_links { display: flex; flex-wrap: nowrap; justify-content: center; gap: 4px; }
-  .st-key-phone_links p { font-size: 14px !important; white-space: nowrap; }
+  .st-key-phone_links p { font-size: min(14px, 3.6vw) !important; white-space: nowrap; }
+  .st-key-phone_links a { padding: 4px 6px; }
   [data-testid='stMainBlockContainer'] { padding: 4.4rem .75rem 2rem !important; }
   .modebar { display: none !important; }
   [data-testid='stMainBlockContainer'] [data-testid='stIFrame'] { width: 100vw !important; margin-left: -.75rem; }

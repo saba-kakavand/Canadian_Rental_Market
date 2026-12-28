@@ -91,23 +91,22 @@
   #tip .sizes { width: 100%; border-collapse: collapse; margin-top: 4px; }
   #tip .sizes td { text-align: center; font-size: 11px; color: var(--muted); }
   #tip .sizes b { display: block; color: var(--navy); font-size: 14px; }
-  /* phones: the chart keeps a readable size and you swipe it from west to east; the legend moves below it */
-  .phone, #legendbox { display: none; }
+  /* phones: no tour and no legend. You pick a few cities and see them side by side, with their numbers below */
+  #phone { display: none; }
   @media (max-width: 700px), (max-width: 950px) and (pointer: coarse) {   /* the second part: a phone held sideways */
-    .phone { display: inline; } .phone b { white-space: nowrap; } .laptop { display: none; }
-    body { cursor: pointer; }                                /* so a tap outside a balloon closes its card on iPhones too */
-    header { padding: 14px 14px 4px; } h1 { font-size: 25px; } .caps { font-size: 10px; letter-spacing: .08em; }
-    .years { width: calc(100% - 50px); scroll-margin-top: 90px; } body.touring #track .num { display: none; }
-    #scroller { overflow-x: auto; overflow-y: hidden; } body.intro #scroller { overflow-x: hidden; }
-    #chart { width: 1296px; margin-left: -225px; }           /* 90% size; the margin hides the empty legend column */
-    #legendbox { display: block; text-align: center; padding: 26px 0 20px; } body.intro #legendbox { visibility: hidden; }
-    #legendbox svg { width: 310px; margin: 12px auto 0; } #legendbox .side { display: none; }
-    #legendbox #legend, #legendbox [data-key] { opacity: 1 !important; }
-    #tour { width: auto; max-width: 480px; margin: 0 auto; left: 10px; right: 10px; height: auto; min-height: 318px; padding: 12px 18px; font-size: 14px; }
-    #tour .caps { display: none; } #tour h2 { font-size: 21px; margin: 0 0 4px; }
-    #tour h2 .n { width: 24px; height: 24px; line-height: 24px; font-size: 14px; }
-    #tour .rule { font-size: 14.5px; line-height: 1.35; margin-bottom: 6px; } #tour .tip { font-size: 12.5px; line-height: 1.4; margin-top: 4px; }
-    #tour button { padding: 8px 16px; }
+    header { padding: 6px 14px 0; } h1 { font-size: 22px; text-wrap: balance; } .hint { display: none; }
+    #subtitle { font-size: 10px; letter-spacing: .08em; }
+    .years { width: calc(100% - 50px); max-width: 500px; margin-top: 8px; }
+    #scroller { overflow: hidden; } body:not(.intro) #scroller { display: none; }   /* the big chart only holds the house */
+    #chart { width: 1296px; margin-left: calc(50vw - 648px); }                      /* the house in the middle */
+    body:not(.intro) #phone { display: block; max-width: 520px; margin: 0 auto; padding: 4px 10px 20px; }
+    #add { width: 100%; height: 46px; font: 600 16px var(--sans); color: var(--navy); background: #fff; border: 1.5px solid var(--navy);
+           border-radius: 12px; padding: 0 12px; }           /* 16px: smaller text makes iPhones zoom in */
+    #add:disabled { opacity: .55; }
+    #numbers { display: grid; text-align: center; padding: 0 1.5% 0 9%; }            /* the same columns as the balloons above */
+    #numbers b { font-size: 14px; } #numbers .name { font: 700 12px/1.2 var(--sans); color: var(--navy); background: none; border: 0; padding: 6px 1px; min-height: 44px; display: flex; flex-direction: column; align-items: center; }
+    #numbers .name i { font: 700 13px var(--sans); color: var(--muted); margin-top: 3px; }   /* the little x that removes the city */
+    #numbers .what { grid-column: 1 / -1; margin: 9px 0 1px -9%; padding-top: 7px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
   }
 </style>
 </head>
@@ -117,10 +116,14 @@
   <h1>A data story of Canada's rental market</h1>
   <div class="caps" id="subtitle"></div>
   <div class="years" id="track"><div id="knob"></div><span class="num">6</span></div>
-  <p class="hint">One balloon per city, from west to east. <span class="laptop">Drag the time line to pick a year, then hover or click a balloon to read its story.</span><span class="phone"><b>← Swipe the chart →</b> to see them all, drag the time line to pick a year, and tap a balloon to read its story.</span></p>
+  <p class="hint">One balloon per city, from west to east. Drag the time line to pick a year, then hover or click a balloon to read its story.</p>
 </header>
 <div id="scroller"><svg id="chart" viewBox="0 0 1440 640"></svg></div>
-<div id="legendbox"><div class="caps">How to read a balloon</div><svg viewBox="0 0 240 640"></svg></div>
+<div id="phone">
+  <select id="add" aria-label="Add a city"></select>
+  <svg id="few" viewBox="0 0 390 292" style="margin-top: 10px"></svg>
+  <div id="numbers"></div>
+</div>
 <div id="tip"></div>
 <div id="tour"></div>
 
@@ -248,9 +251,6 @@ const swayOf = s => Math.min(s, WOBBLE_MAX_POINTS) * SWAY_DEG_PER_POINT;
 const chart = document.getElementById("chart"), tip = document.getElementById("tip");
 const poster = add(chart, "g", {id: "poster"});          // hidden during the intro
 const base = add(poster, "g"), legend = add(poster, "g", {id: "legend"}), names = add(poster, "g"), extras = add(poster, "g");
-// on a phone the legend sits in its own box below the chart (also when you turn the phone)
-const placeLegend = () => onPhone() ? document.querySelector("#legendbox svg").append(legend) : poster.insertBefore(legend, names);
-placeLegend(); phoneScreen.addEventListener("change", placeLegend);
 const balloons = add(chart, "g");                        // drawn on its own so the intro can fly them in
 const NAMES_Y = GROUND + 8, STRIP_Y = GROUND + 124;   // the strip sits right under the longest city name
 add(base, "line", {x1: LEFT, x2: W - RIGHT, y1: GROUND, y2: GROUND, stroke: "#9dbad1"});
@@ -277,7 +277,6 @@ for (let t = Math.ceil(lo / tick) * tick; t <= hi; t += tick) {
   add(base, "line", {x1: LEFT, x2: axisX - 6, y1: yOf(t), y2: yOf(t), stroke: "#b8d1e5",
                      "stroke-dasharray": t === 0 ? "none" : "1 5"});
   add(base, "text", {x: axisX, y: yOf(t) + 4, "font-size": 11, fill: MUTED, class: "mono"}, t + "%");
-  add(base, "text", {x: LEFT - 8, y: yOf(t) + 4, "font-size": 11, fill: MUTED, "text-anchor": "end", class: "mono phone"}, t + "%");   // a phone shows the left side first
 }
 const midY = (yTop + yBottom) / 2;
 add(base, "text", {x: axisX + 30, y: midY, "font-size": 11, fill: MUTED, "text-anchor": "middle", class: "mono",
@@ -336,12 +335,11 @@ function hover(balloon, name, c) {
   };
   [balloon, name].forEach(el => {
     el.onmouseenter = () => { if (!pinned && !touring) show(); };
-    el.onclick = e => { if (touring) return; pinned = balloon; show(); el.onmousemove(e);
-                         if (onPhone()) tip.scrollIntoView({block: "nearest", behavior: "smooth"}); };   // the whole card on screen
+    el.onclick = e => { if (touring) return; pinned = balloon; show(); el.onmousemove(e); };
     el.onmousemove = e => {
       if (touring || (pinned && pinned !== balloon)) return;
       const below = e.pageY + 16 + tip.offsetHeight < document.body.scrollHeight;
-      tip.style.left = (onPhone() ? (innerWidth - 310) / 2 : Math.min(e.pageX + 16, innerWidth - 324)) + "px";
+      tip.style.left = Math.min(e.pageX + 16, innerWidth - 324) + "px";
       tip.style.top = Math.max(4, Math.min(innerHeight - tip.offsetHeight - 4, below ? e.pageY + 16 : e.pageY - tip.offsetHeight - 12)) + "px";
     };
     el.onmouseleave = () => { if (!pinned && !touring) unfocus(); };
@@ -399,7 +397,7 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16, num = 0) 
 function drawLegend() {
   const ringR = ringOf(year);
   legend.replaceChildren();
-  add(legend, "line", {class: "side", x1: 250, x2: 250, y1: 10, y2: 630, stroke: NAVY, "stroke-opacity": .5});
+  add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 630, stroke: NAVY, "stroke-opacity": .5});
   key(24, "HEIGHT", ["higher = bigger rent rise"],
       [0, 3, 6].map((v, i) => ({label: (v ? "+" : "") + v + "%", lift: 4 + i * 20, balloon: {r: 9}})), 62, 16, 1);
   key(158, "SIZE", ["bigger = more expensive"],
@@ -480,6 +478,81 @@ function animate(ms, frame, done) {
 const between = (a, b, t) => a + (b - a) * t;
 function looksOf(y) { return Object.fromEntries(order.map(p => [p.name, look(p.name, y)])); }
 
+// ---- phones: pick up to 5 cities and see them side by side
+const MAX_PICKED = 5, FEW = {left: 35, right: 384, top: 52, ground: 288};   // the small chart, in its own units
+let picked = ["Vancouver", "Calgary", "Toronto", "Montréal"].filter(name => xOf[name]);
+let fewNow = {}, fewRun = 0;                               // the balloons as they are drawn now; the number of the last move
+const few = document.getElementById("few"), addCity = document.getElementById("add");
+const fewY = v => FEW.ground - 45 - (v - lo) / (hi - lo) * (FEW.ground - 45 - FEW.top);
+const byWest = () => order.map(p => p.name).filter(name => picked.includes(name));   // always west to east
+
+function drawFew(looks, still) {
+  const {canada} = yearData(year);
+  few.replaceChildren();
+  [0, 5, 10].forEach(v => {
+    add(few, "line", {x1: FEW.left, x2: FEW.right, y1: fewY(v), y2: fewY(v), stroke: "#b8d1e5", "stroke-dasharray": v ? "1 5" : "none"});
+    add(few, "text", {x: FEW.left - 5, y: fewY(v) + 4, "text-anchor": "end", "font-size": 11, fill: MUTED, class: "mono"}, v + "%");
+  });
+  add(few, "line", {x1: FEW.left, x2: FEW.right, y1: FEW.ground, y2: FEW.ground, stroke: "#9dbad1"});
+  if (canada.change !== null) {
+    const y = fewY(canada.change);
+    add(few, "line", {x1: FEW.left, x2: FEW.right, y1: y, y2: y, stroke: ORANGE, "stroke-dasharray": "6 5"});
+    add(few, "text", {x: FEW.left, y: 14, "font-size": 12, "font-weight": 600, fill: ORANGE}, `- - Canadian average ${pct(canada.change)}`);
+  }
+  Object.values(looks).forEach((b, i) => {
+    const g = add(few, "g", {class: still ? "" : "sway"});
+    g.style.transformOrigin = `${b.x}px ${FEW.ground}px`; g.style.setProperty("--sway", b.sway); g.style.animationDelay = -i + "s";
+    drawBalloon(g, {...b, groundY: FEW.ground});
+  });
+}
+// float every picked balloon from where it is now to its place in this year; new ones rise from the ground
+function moveFew() {
+  if (!onPhone()) return;
+  const names = byWest(), slot = (FEW.right - FEW.left) / Math.max(1, names.length), from = fewNow, to = {}, run = ++fewRun;
+  names.forEach((name, i) => {
+    const b = look(name, year), ring = ringOf(year);
+    if (b) to[name] = {...b, x: FEW.left + slot * (i + .5), y: fewY(b.c.change), r: b.r * 1.3, ringR: ring && ring * 1.3};
+  });
+  animate(700, t => {
+    if (run !== fewRun) return;                            // a newer move has started
+    const e = ease(t);
+    fewNow = Object.fromEntries(Object.entries(to).map(([name, b]) => {
+      const a = from[name] || {...b, y: FEW.ground - 20, r: 4};
+      return [name, {...b, x: between(a.x, b.x, e), y: between(a.y, b.y, e), r: between(a.r, b.r, e)}];
+    }));
+    drawFew(fewNow, t < 1);
+  });
+  drawPicker(names);
+}
+function drawPicker(names) {
+  const full = names.length >= MAX_PICKED;
+  addCity.disabled = full;
+  addCity.innerHTML = `<option value="">${full ? `${MAX_PICKED} cities is the most: tap a ✕ to remove one` : "+ Add your city"}</option>`
+    + DATA.provinces.map(p => {
+        const free = order.filter(c => c.province === p && !picked.includes(c.name)).map(c => c.name).sort((a, b) => a.localeCompare(b));
+        return free.length ? `<optgroup label="${p}">${free.map(n => `<option value="${esc(n)}">${esc(shortName(n))}</option>`).join("")}</optgroup>` : "";
+      }).join("");
+  // the numbers under each balloon, with the part of the balloon that shows them
+  const row = (title, f) => `<div class="what">${title}</div>` + names.map(name => { const b = look(name, year); return `<b>${b ? f(b.c) : "–"}</b>`; }).join("");
+  const box = document.getElementById("numbers");
+  box.style.gridTemplateColumns = `repeat(${Math.max(1, names.length)}, minmax(0, 1fr))`;
+  box.innerHTML = !names.length ? "Add a city to see its balloon." : names.map(name => {
+      // long words get smaller letters, so they fit in their column
+      const word = Math.max(...shortName(name).split(/[ -]/).map(w => w.length)) + 1, column = Math.min(innerWidth, 520) * .86 / names.length;
+      return `<button class="name" data-city="${esc(name)}" aria-label="Remove ${esc(name)}" style="font-size:${Math.max(8, Math.min(12, column / (word * .62)))}px">${esc(shortName(name))}<i>✕</i></button>`;
+    }).join("")
+    + row("<b>Height</b> · rent rise in one year", c => pct(c.change))
+    + row("<b>Size</b> · average 2-bedroom rent", c => c.rent === null ? "–" : money(c.rent))
+    + row("<b>Colour</b> · empty homes (darker = fewer)", c => c.vacancy === null ? "–" : c.vacancy.toFixed(1) + "%")
+    + row("<b>Stripes</b> · what new tenants pay extra", c => c.premium === null ? "–" : (c.premium > 0 ? "+" : "") + c.premium.toFixed(0) + "%");
+}
+document.getElementById("numbers").onclick = e => {          // tap a name to remove that city
+  const name = e.target.closest(".name")?.dataset.city;
+  if (name) { picked = picked.filter(n => n !== name); moveFew(); }
+};
+addCity.onchange = () => { if (addCity.value) { picked.push(addCity.value); moveFew(); } };
+phoneScreen.addEventListener("change", moveFew);
+
 // ---- switching years: balloons float to their new height and size
 let busy = false, wanted = year;
 function setYear(next) {
@@ -488,6 +561,7 @@ function setYear(next) {
   busy = true;
   const from = looksOf(year), to = looksOf(next);
   year = next;
+  moveFew();
   drawLegend(); drawExtras(); extras.replaceChildren(); // the callouts come back once the balloons arrive
   animate(600, t => {
     const e = ease(t), now = {};
@@ -575,11 +649,8 @@ function showStep(i) {
   const gap = (a, b) => Math.abs(looks[a.name].x - looks[b.name].x);
   const covers = (a, b) => { const t = tag(a), q = looks[b.name];   // a's tag lies over b's balloon
                              return Math.abs(t.x - q.x) < t.w / 2 + q.r && t.y < q.y + q.r && t.y + 24 > q.y - 1.1 * q.r; };
-  const ends = (a, b) => { const p = tag(a), r = tag(b);    // left and right end of the pair, tags included
-                           return [Math.min(p.x - p.w / 2, r.x - r.w / 2), Math.max(p.x + p.w / 2, r.x + r.w / 2)]; };
-  const fits = (a, b) => { const [l, r] = ends(a, b); return !onPhone() || r - l < innerWidth / k - 16; };   // both on screen
   const roomy = (a, b) => { const p = tag(a), r = tag(b);   // the two tags must not touch, or cover the other balloon
-                            return fits(a, b) && !covers(a, b) && !covers(b, a) && gap(a, b) >= 60 && (Math.abs(p.y - r.y) > 28 || gap(a, b) >= (p.w + r.w) / 2 + 12); };
+                            return !covers(a, b) && !covers(b, a) && gap(a, b) >= 60 && (Math.abs(p.y - r.y) > 28 || gap(a, b) >= (p.w + r.w) / 2 + 12); };
   // only cities the card does not cover (the card stays put, next to the legend)
   const box = chart.getBoundingClientRect(), k = box.width / W, card = tourCard.getBoundingClientRect();
   const clear = c => { const t = tag(c), b = looks[c.name];
@@ -606,15 +677,7 @@ function showStep(i) {
     add(tags, "text", {x: b.x, y: y + 16.5, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#fff", style: "stroke: none"}, text);
   });
   fillCard(i, lo, hi);
-  if (onPhone()) { const [l, r] = ends(lo, hi); swipeTo((l + r) / 2); showCard(); }
 }
-// phones: swipe the chart so x is in the middle of the screen; scroll the page so the tour card is fully visible
-const scroller = document.getElementById("scroller");
-function swipeTo(x, behavior = "smooth") {
-  const box = chart.getBoundingClientRect(), k = box.width / W;
-  scroller.scrollTo({left: scroller.scrollLeft + box.left + x * k - innerWidth / 2, behavior});
-}
-function showCard() { tourCard.scrollIntoView({block: "end", behavior: "smooth"}); }
 function fillCard(i, lo, hi) {
   const [, title, field, fmt, rule, lowMeans, highMeans, tip] = TOUR[i];
   const row = (c, means, cls) => `<div class="row ${cls}"><i></i><b>${c.name}</b><span class="val">${fmt(c[field])}</span><span>${means(c[field], c)}</span></div>`;
@@ -630,10 +693,6 @@ function fillCard(i, lo, hi) {
 // always the same spot: the top of the chart, beside the legend. It only slides down if you scrolled and that spot is off screen.
 function placeCard() {
   const box = chart.getBoundingClientRect(), k = box.width / W, h = tourCard.offsetHeight;
-  if (onPhone()) {                                               // phones: below the balloons; on the time line step, right under the time line
-    tourCard.style.left = ""; tourCard.style.top = box.top + scrollY + (tourStep === LAST ? 0 : (GROUND + 4) * k) + "px";
-    return;
-  }
   let top = box.top + scrollY + 4;
   let seenTop = scrollY;                                         // top of what is on screen
   try {                                                            // inside the app the whole iframe is tall: ask the page around it
@@ -655,18 +714,18 @@ function showYears() {
   tourCard.querySelector(".go").onclick = endTour;
   tourCard.querySelector(".skip").onclick = endTour;
   placeCard();
-  if (onPhone()) document.getElementById("track").scrollIntoView({block: "start", behavior: "smooth"});
 }
 let peeking = false;
 function peek(keyName) {
   const i = TOUR.findIndex(t => t[0] === keyName);
-  if (onPhone() || i < 0 || (touring && !peeking) || document.body.classList.contains("intro")) return;
+  if (i < 0 || (touring && !peeking) || document.body.classList.contains("intro")) return;
   peeking = touring = true; pinned = null;
   document.body.classList.add("touring", "peek"); tourCard.style.display = "flex";
   showStep(i);
 }
 function unpeek() { if (peeking) { peeking = false; endTour(); } }
 function startTour() {
+  if (onPhone()) return;                                   // phones have the "how to read" page instead
   pinned = null; touring = true; extras.style.opacity = .15; document.body.classList.add("touring");
   tourCard.style.display = "flex";
   showStep(0);
@@ -687,7 +746,6 @@ function intro() {
   const layer = add(chart, "g");
   const ask = add(layer, "text", {x: HX, y: HB + 34, "text-anchor": "middle", "font-size": 13, fill: MUTED, class: "mono"},
                   onPhone() ? "TAP THE HOUSE" : "CLICK THE HOUSE");
-  if (onPhone()) swipeTo(HX, "instant");
   const house = add(layer, "g", {id: "house"});
   add(house, "rect", {x: x0 - 40, y: roofTop - 20, width: HW + 80, height: HB - roofTop + 20, fill: "transparent"});  // click anywhere on it
   const line = {fill: "none", stroke: NAVY, "stroke-width": 1.6, "stroke-linejoin": "round", "stroke-linecap": "round", class: "piece"};
@@ -742,7 +800,7 @@ function intro() {
     requestAnimationFrame(idle);
   });
 
-  function finish() { waiting = false; layer.remove(); document.body.classList.remove("intro"); drawBalloons(targets, false);
+  function finish() { waiting = false; layer.remove(); document.body.classList.remove("intro"); drawBalloons(targets, false); moveFew();
                       setTimeout(startTour, 500); }
   house.onclick = () => {
     house.onclick = null; ask.remove(); waiting = false;
@@ -774,7 +832,7 @@ function intro() {
   };
 }
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  document.body.classList.remove("intro"); drawBalloons(looksOf(year), false);
+  document.body.classList.remove("intro"); drawBalloons(looksOf(year), false); moveFew();
 } else {
   intro();
 }
