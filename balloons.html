@@ -103,11 +103,16 @@
     #add { width: 100%; height: 46px; font: 600 16px var(--sans); color: var(--navy); background: #fff; border: 1.5px solid var(--navy);
            border-radius: 12px; padding: 0 12px; }           /* 16px: smaller text makes iPhones zoom in */
     #add:disabled { opacity: .55; }
-    #numbers { display: grid; text-align: center; padding: 0 1.5% 0 9%; }            /* the same columns as the balloons above */
-    #numbers .name { font: 700 12px/1.2 var(--sans); color: var(--navy); background: none; border: 0; padding: 6px 1px; min-height: 44px; display: flex; flex-direction: column; align-items: center; }
-    #numbers .name i { font: 700 13px var(--sans); color: var(--muted); margin-top: 3px; }   /* the little x that removes the city */
-    #numbers .what { grid-column: 1 / -1; margin-top: 16px; font-size: 12px; color: var(--muted); }   /* one quiet label above each row */
-    #numbers b { font-size: min(16px, 3.9vw); margin-top: 2px; }   /* smaller on narrow phones, so 5 cities fit */
+    /* names and table rows share the chart's columns: 22% for the headers, then one column per balloon */
+    #names, #numbers div { display: grid; grid-template-columns: 22% repeat(var(--cities), minmax(0, 1fr)); padding-right: 1.5%; align-items: center; text-align: center; }
+    #names { align-items: start; }
+    #names .name { font: 700 12px/1.2 var(--sans); color: var(--navy); background: none; border: 0; padding: 6px 1px; min-height: 44px; display: flex; flex-direction: column; align-items: center; }
+    #names .name i { font: 700 13px var(--sans); color: var(--muted); margin-top: 3px; }   /* the little x that removes the city */
+    #numbers { background: rgba(255,255,255,.75); border-radius: 14px; margin-top: 8px; }
+    #numbers div + div { border-top: 1px solid #dbe8f2; }
+    #numbers b { font-size: min(14.5px, 3.6vw); font-weight: 600; padding: 12px 0; }
+    #numbers span { text-align: left; padding: 9px 0 9px 2.2vw; font-size: min(2.75vw, 11.5px); font-weight: 700; line-height: 1.35; white-space: nowrap; }
+    #numbers i { display: block; font-style: normal; font-weight: 400; color: var(--muted); }   /* the part of the balloon that shows it */
   }
 </style>
 </head>
@@ -123,6 +128,7 @@
 <div id="phone">
   <select id="add" aria-label="Add a city"></select>
   <svg id="few" viewBox="0 0 390 292" style="margin-top: 10px"></svg>
+  <div id="names"></div>
   <div id="numbers"></div>
 </div>
 <div id="tip"></div>
@@ -480,7 +486,7 @@ const between = (a, b, t) => a + (b - a) * t;
 function looksOf(y) { return Object.fromEntries(order.map(p => [p.name, look(p.name, y)])); }
 
 // ---- phones: pick up to 5 cities and see them side by side
-const MAX_PICKED = 5, FEW = {left: 35, right: 384, top: 52, ground: 288};   // the small chart, in its own units
+const MAX_PICKED = 5, FEW = {left: 86, right: 384, top: 52, ground: 288};   // the small chart, in its own units
 let picked = ["Vancouver", "Calgary", "Toronto", "Montréal"].filter(name => xOf[name]);
 let fewNow = {}, fewRun = 0;                               // the balloons as they are drawn now; the number of the last move
 const few = document.getElementById("few"), addCity = document.getElementById("add");
@@ -533,24 +539,23 @@ function drawPicker(names) {
         const free = order.filter(c => c.province === p && !picked.includes(c.name)).map(c => c.name).sort((a, b) => a.localeCompare(b));
         return free.length ? `<optgroup label="${p}">${free.map(n => `<option value="${esc(n)}">${esc(shortName(n))}</option>`).join("")}</optgroup>` : "";
       }).join("");
-  // under each balloon: its name, then its numbers
-  const row = (title, value, format) => `<div class="what">${title}</div>` + names.map(name => {
+  // under each balloon its name, then a table: one column per city, one row per part of the balloon
+  const box = document.getElementById("names"), table = document.getElementById("numbers");
+  document.getElementById("phone").style.setProperty("--cities", Math.max(1, names.length));
+  box.innerHTML = "<span></span>" + names.map(name => {
+      // long words get smaller letters, so they fit in their column
+      const word = Math.max(...shortName(name).split(/[ -]/).map(w => w.length)) + 1, column = Math.min(innerWidth, 520) * .74 / names.length;
+      return `<button class="name" data-city="${esc(name)}" aria-label="Remove ${esc(name)}" style="font-size:${Math.max(8, Math.min(12, column / (word * .62)))}px">${esc(shortName(name))}<i>✕</i></button>`;
+    }).join("");
+  const row = (title, part, value, format) => `<div><span>${title}<i>${part}</i></span>` + names.map(name => {
     const b = look(name, year), v = b ? value(b.c) : null;
     return `<b>${v === null ? "–" : format(v)}</b>`;
-  }).join("");
-  const box = document.getElementById("numbers");
-  box.style.gridTemplateColumns = `repeat(${Math.max(1, names.length)}, minmax(0, 1fr))`;
-  box.innerHTML = !names.length ? "Add a city to see its balloon." : names.map(name => {
-      // long words get smaller letters, so they fit in their column
-      const word = Math.max(...shortName(name).split(/[ -]/).map(w => w.length)) + 1, column = Math.min(innerWidth, 520) * .86 / names.length;
-      return `<button class="name" data-city="${esc(name)}" aria-label="Remove ${esc(name)}" style="font-size:${Math.max(8, Math.min(12, column / (word * .62)))}px">${esc(shortName(name))}<i>✕</i></button>`;
-    }).join("")
-    + row("Rent rise in one year", c => c.change, pct)
-    + row("Average rent", c => c.rent, money)
-    + row("Empty homes", c => c.vacancy, v => v.toFixed(1) + "%")
-    + row("New tenants pay extra", c => c.premium, v => (v > 0 ? "+" : "") + v.toFixed(0) + "%");
+  }).join("") + "</div>";
+  table.innerHTML = !names.length ? `<p style="margin: 0; padding: 14px; text-align: center">Add a city to see its balloon.</p>` : row("Rent rise", "height", c => c.change, pct) + row("Rent", "size", c => c.rent, money)
+    + row("Empty homes", "colour", c => c.vacancy, v => v.toFixed(1) + "%")
+    + row("New tenants", "stripes", c => c.premium, v => (v > 0 ? "+" : "") + v.toFixed(0) + "%");
 }
-document.getElementById("numbers").onclick = e => {          // tap a name to remove that city
+document.getElementById("names").onclick = e => {          // tap a name to remove that city
   const name = e.target.closest(".name")?.dataset.city;
   if (name) { picked = picked.filter(n => n !== name); moveFew(); }
 };
