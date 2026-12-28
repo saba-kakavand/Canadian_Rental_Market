@@ -3,6 +3,7 @@
 <html>
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
   /* two fonts for the whole page, the same as the Streamlit theme: Inter, and a typewriter-style mono for notes */
@@ -90,6 +91,24 @@
   #tip .sizes { width: 100%; border-collapse: collapse; margin-top: 4px; }
   #tip .sizes td { text-align: center; font-size: 11px; color: var(--muted); }
   #tip .sizes b { display: block; color: var(--navy); font-size: 14px; }
+  /* phones: the chart keeps a readable size and you swipe it from west to east; the legend moves below it */
+  .phone, #legendbox { display: none; }
+  @media (max-width: 700px), (max-width: 950px) and (pointer: coarse) {   /* the second part: a phone held sideways */
+    .phone { display: inline; } .phone b { white-space: nowrap; } .laptop { display: none; }
+    body { cursor: pointer; }                                /* so a tap outside a balloon closes its card on iPhones too */
+    header { padding: 14px 14px 4px; } h1 { font-size: 25px; } .caps { font-size: 10px; letter-spacing: .08em; }
+    .years { width: calc(100% - 50px); scroll-margin-top: 90px; } body.touring #track .num { display: none; }
+    #scroller { overflow-x: auto; overflow-y: hidden; } body.intro #scroller { overflow-x: hidden; }
+    #chart { width: 1296px; margin-left: -225px; }           /* 90% size; the margin hides the empty legend column */
+    #legendbox { display: block; text-align: center; padding: 26px 0 20px; } body.intro #legendbox { visibility: hidden; }
+    #legendbox svg { width: 310px; margin: 12px auto 0; } #legendbox .side { display: none; }
+    #legendbox #legend, #legendbox [data-key] { opacity: 1 !important; }
+    #tour { width: auto; max-width: 480px; margin: 0 auto; left: 10px; right: 10px; height: auto; min-height: 318px; padding: 12px 18px; font-size: 14px; }
+    #tour .caps { display: none; } #tour h2 { font-size: 21px; margin: 0 0 4px; }
+    #tour h2 .n { width: 24px; height: 24px; line-height: 24px; font-size: 14px; }
+    #tour .rule { font-size: 14.5px; line-height: 1.35; margin-bottom: 6px; } #tour .tip { font-size: 12.5px; line-height: 1.4; margin-top: 4px; }
+    #tour button { padding: 8px 16px; }
+  }
 </style>
 </head>
 <body class="intro">
@@ -98,14 +117,16 @@
   <h1>A data story of Canada's rental market</h1>
   <div class="caps" id="subtitle"></div>
   <div class="years" id="track"><div id="knob"></div><span class="num">6</span></div>
-  <p class="hint">One balloon per city, from west to east. Drag the time line to pick a year, then hover or click a balloon to read its story.</p>
+  <p class="hint">One balloon per city, from west to east. <span class="laptop">Drag the time line to pick a year, then hover or click a balloon to read its story.</span><span class="phone"><b>← Swipe the chart →</b> to see them all, drag the time line to pick a year, and tap a balloon to read its story.</span></p>
 </header>
-<svg id="chart" viewBox="0 0 1440 640"></svg>
+<div id="scroller"><svg id="chart" viewBox="0 0 1440 640"></svg></div>
+<div id="legendbox"><div class="caps">How to read a balloon</div><svg viewBox="0 0 240 640"></svg></div>
 <div id="tip"></div>
 <div id="tour"></div>
 
 <script>
 const DATA = __DATA__;
+const phoneScreen = matchMedia("(max-width: 700px), (max-width: 950px) and (pointer: coarse)"), onPhone = () => phoneScreen.matches;
 
 // ---- settings
 const W = 1440, LEFT = 290, RIGHT = 80, TOP = 110, GROUND = 460;   // legend column on the left, callouts on top
@@ -227,6 +248,9 @@ const swayOf = s => Math.min(s, WOBBLE_MAX_POINTS) * SWAY_DEG_PER_POINT;
 const chart = document.getElementById("chart"), tip = document.getElementById("tip");
 const poster = add(chart, "g", {id: "poster"});          // hidden during the intro
 const base = add(poster, "g"), legend = add(poster, "g", {id: "legend"}), names = add(poster, "g"), extras = add(poster, "g");
+// on a phone the legend sits in its own box below the chart (also when you turn the phone)
+const placeLegend = () => onPhone() ? document.querySelector("#legendbox svg").append(legend) : poster.insertBefore(legend, names);
+placeLegend(); phoneScreen.addEventListener("change", placeLegend);
 const balloons = add(chart, "g");                        // drawn on its own so the intro can fly them in
 const NAMES_Y = GROUND + 8, STRIP_Y = GROUND + 124;   // the strip sits right under the longest city name
 add(base, "line", {x1: LEFT, x2: W - RIGHT, y1: GROUND, y2: GROUND, stroke: "#9dbad1"});
@@ -253,6 +277,7 @@ for (let t = Math.ceil(lo / tick) * tick; t <= hi; t += tick) {
   add(base, "line", {x1: LEFT, x2: axisX - 6, y1: yOf(t), y2: yOf(t), stroke: "#b8d1e5",
                      "stroke-dasharray": t === 0 ? "none" : "1 5"});
   add(base, "text", {x: axisX, y: yOf(t) + 4, "font-size": 11, fill: MUTED, class: "mono"}, t + "%");
+  add(base, "text", {x: LEFT - 8, y: yOf(t) + 4, "font-size": 11, fill: MUTED, "text-anchor": "end", class: "mono phone"}, t + "%");   // a phone shows the left side first
 }
 const midY = (yTop + yBottom) / 2;
 add(base, "text", {x: axisX + 30, y: midY, "font-size": 11, fill: MUTED, "text-anchor": "middle", class: "mono",
@@ -311,11 +336,12 @@ function hover(balloon, name, c) {
   };
   [balloon, name].forEach(el => {
     el.onmouseenter = () => { if (!pinned && !touring) show(); };
-    el.onclick = e => { if (touring) return; pinned = balloon; show(); el.onmousemove(e); };
+    el.onclick = e => { if (touring) return; pinned = balloon; show(); el.onmousemove(e);
+                         if (onPhone()) tip.scrollIntoView({block: "nearest", behavior: "smooth"}); };   // the whole card on screen
     el.onmousemove = e => {
       if (touring || (pinned && pinned !== balloon)) return;
       const below = e.pageY + 16 + tip.offsetHeight < document.body.scrollHeight;
-      tip.style.left = Math.min(e.pageX + 16, innerWidth - 324) + "px";
+      tip.style.left = (onPhone() ? (innerWidth - 310) / 2 : Math.min(e.pageX + 16, innerWidth - 324)) + "px";
       tip.style.top = Math.max(4, Math.min(innerHeight - tip.offsetHeight - 4, below ? e.pageY + 16 : e.pageY - tip.offsetHeight - 12)) + "px";
     };
     el.onmouseleave = () => { if (!pinned && !touring) unfocus(); };
@@ -373,7 +399,7 @@ function key(y, title, lines, examples = [], groundGap = 0, lift = 16, num = 0) 
 function drawLegend() {
   const ringR = ringOf(year);
   legend.replaceChildren();
-  add(legend, "line", {x1: 250, x2: 250, y1: 10, y2: 630, stroke: NAVY, "stroke-opacity": .5});
+  add(legend, "line", {class: "side", x1: 250, x2: 250, y1: 10, y2: 630, stroke: NAVY, "stroke-opacity": .5});
   key(24, "HEIGHT", ["higher = bigger rent rise"],
       [0, 3, 6].map((v, i) => ({label: (v ? "+" : "") + v + "%", lift: 4 + i * 20, balloon: {r: 9}})), 62, 16, 1);
   key(158, "SIZE", ["bigger = more expensive"],
@@ -549,8 +575,11 @@ function showStep(i) {
   const gap = (a, b) => Math.abs(looks[a.name].x - looks[b.name].x);
   const covers = (a, b) => { const t = tag(a), q = looks[b.name];   // a's tag lies over b's balloon
                              return Math.abs(t.x - q.x) < t.w / 2 + q.r && t.y < q.y + q.r && t.y + 24 > q.y - 1.1 * q.r; };
+  const ends = (a, b) => { const p = tag(a), r = tag(b);    // left and right end of the pair, tags included
+                           return [Math.min(p.x - p.w / 2, r.x - r.w / 2), Math.max(p.x + p.w / 2, r.x + r.w / 2)]; };
+  const fits = (a, b) => { const [l, r] = ends(a, b); return !onPhone() || r - l < innerWidth / k - 16; };   // both on screen
   const roomy = (a, b) => { const p = tag(a), r = tag(b);   // the two tags must not touch, or cover the other balloon
-                            return !covers(a, b) && !covers(b, a) && gap(a, b) >= 60 && (Math.abs(p.y - r.y) > 28 || gap(a, b) >= (p.w + r.w) / 2 + 12); };
+                            return fits(a, b) && !covers(a, b) && !covers(b, a) && gap(a, b) >= 60 && (Math.abs(p.y - r.y) > 28 || gap(a, b) >= (p.w + r.w) / 2 + 12); };
   // only cities the card does not cover (the card stays put, next to the legend)
   const box = chart.getBoundingClientRect(), k = box.width / W, card = tourCard.getBoundingClientRect();
   const clear = c => { const t = tag(c), b = looks[c.name];
@@ -577,7 +606,15 @@ function showStep(i) {
     add(tags, "text", {x: b.x, y: y + 16.5, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#fff", style: "stroke: none"}, text);
   });
   fillCard(i, lo, hi);
+  if (onPhone()) { const [l, r] = ends(lo, hi); swipeTo((l + r) / 2); showCard(); }
 }
+// phones: swipe the chart so x is in the middle of the screen; scroll the page so the tour card is fully visible
+const scroller = document.getElementById("scroller");
+function swipeTo(x, behavior = "smooth") {
+  const box = chart.getBoundingClientRect(), k = box.width / W;
+  scroller.scrollTo({left: scroller.scrollLeft + box.left + x * k - innerWidth / 2, behavior});
+}
+function showCard() { tourCard.scrollIntoView({block: "end", behavior: "smooth"}); }
 function fillCard(i, lo, hi) {
   const [, title, field, fmt, rule, lowMeans, highMeans, tip] = TOUR[i];
   const row = (c, means, cls) => `<div class="row ${cls}"><i></i><b>${c.name}</b><span class="val">${fmt(c[field])}</span><span>${means(c[field], c)}</span></div>`;
@@ -593,6 +630,10 @@ function fillCard(i, lo, hi) {
 // always the same spot: the top of the chart, beside the legend. It only slides down if you scrolled and that spot is off screen.
 function placeCard() {
   const box = chart.getBoundingClientRect(), k = box.width / W, h = tourCard.offsetHeight;
+  if (onPhone()) {                                               // phones: below the balloons; on the time line step, right under the time line
+    tourCard.style.left = ""; tourCard.style.top = box.top + scrollY + (tourStep === LAST ? 0 : (GROUND + 4) * k) + "px";
+    return;
+  }
   let top = box.top + scrollY + 4;
   let seenTop = scrollY;                                         // top of what is on screen
   try {                                                            // inside the app the whole iframe is tall: ask the page around it
@@ -614,11 +655,12 @@ function showYears() {
   tourCard.querySelector(".go").onclick = endTour;
   tourCard.querySelector(".skip").onclick = endTour;
   placeCard();
+  if (onPhone()) document.getElementById("track").scrollIntoView({block: "start", behavior: "smooth"});
 }
 let peeking = false;
 function peek(keyName) {
   const i = TOUR.findIndex(t => t[0] === keyName);
-  if (i < 0 || (touring && !peeking) || document.body.classList.contains("intro")) return;
+  if (onPhone() || i < 0 || (touring && !peeking) || document.body.classList.contains("intro")) return;
   peeking = touring = true; pinned = null;
   document.body.classList.add("touring", "peek"); tourCard.style.display = "flex";
   showStep(i);
@@ -644,7 +686,8 @@ function intro() {
   const x0 = HX - HW / 2, x1 = HX + HW / 2, midY = (HT + HB) / 2;
   const layer = add(chart, "g");
   const ask = add(layer, "text", {x: HX, y: HB + 34, "text-anchor": "middle", "font-size": 13, fill: MUTED, class: "mono"},
-                  "CLICK THE HOUSE");
+                  onPhone() ? "TAP THE HOUSE" : "CLICK THE HOUSE");
+  if (onPhone()) swipeTo(HX, "instant");
   const house = add(layer, "g", {id: "house"});
   add(house, "rect", {x: x0 - 40, y: roofTop - 20, width: HW + 80, height: HB - roofTop + 20, fill: "transparent"});  // click anywhere on it
   const line = {fill: "none", stroke: NAVY, "stroke-width": 1.6, "stroke-linejoin": "round", "stroke-linecap": "round", class: "piece"};

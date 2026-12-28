@@ -75,6 +75,7 @@ def dumbbell(labels, sitting, new):
 
 def style(fig, unit, rows):
     fig.update_layout(height=max(300, 24 * rows + 100), margin=dict(l=10, r=10, t=24, b=10), font_family="Inter",
+                      dragmode=False,  # so a finger on the chart scrolls the page instead of zooming
                       plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
     fig.update_yaxes(range=[-0.7, rows - 0.3])  # no empty space above the first city
     fig.update_xaxes(gridcolor="#c2d9ea", tickprefix="$" if unit == "$" else "",
@@ -143,6 +144,22 @@ a[data-testid='stTopNavLink'][href$='how-to-read'] * { color: #fff !important; }
 a[data-testid='stTopNavLink'][href$='how-to-read'] p::after { content: "?"; color: #ff6b57 !important; font-weight: 800; margin-left: 2px; }</style>""")
 
 # three pages in the top bar: the poster, the details, and how to read a balloon
-st.navigation([st.Page(poster_page, title="Balloons", icon="🎈", default=True),
-               st.Page(dig_page, title="Dig deeper", icon="🔍"),
-               st.Page(guide_page, title="How to read the balloons", url_path="how-to-read")], position="top").run()
+pages = [st.Page(poster_page, title="Balloons", icon="🎈", default=True),
+         st.Page(dig_page, title="Dig deeper", icon="🔍"),
+         st.Page(guide_page, title="How to read the balloons", url_path="how-to-read")]
+page = st.navigation(pages, position="top")
+
+# phones: Streamlit hides the top bar behind a ">>" there, so show the same three links on the page (768px is its limit)
+st.html("""<style>.st-key-phone_links { display: none; }
+@media (max-width: 768px) {
+  .st-key-phone_links { display: flex; flex-wrap: nowrap; justify-content: center; gap: 4px; }
+  .st-key-phone_links p { font-size: 14px !important; white-space: nowrap; }
+  [data-testid='stMainBlockContainer'] { padding: 4.4rem .75rem 2rem !important; }
+  .modebar { display: none !important; }
+  [data-testid='stMainBlockContainer'] [data-testid='stIFrame'] { width: 100vw !important; margin-left: -.75rem; }
+}</style>""")
+with st.container(key="phone_links", horizontal=True):
+    for p, label in zip(pages, ["Balloons", "Dig deeper", "How to read?"]):
+        st.page_link(p, label=label)
+
+page.run()
