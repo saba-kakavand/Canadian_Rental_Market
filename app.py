@@ -154,6 +154,10 @@ page = st.navigation(pages, position="top")
 st.html("""<style>.st-key-phone_links { display: none; }
 @media (max-width: 768px) {
   .st-key-phone_links { display: flex; flex-wrap: nowrap; justify-content: center; gap: 4px; }
+  /* "How to read a balloon" is the same navy button with a red question mark as in the laptop's top bar */
+  .st-key-phone_links a[href$='how-to-read'] { background: #1d2b4a !important; border-radius: 999px; padding: 6px 16px; }
+  .st-key-phone_links a[href$='how-to-read'] * { color: #fff !important; font-weight: 700; }
+  .st-key-phone_links a[href$='how-to-read'] p::after { content: "?"; color: #ff6b57 !important; font-weight: 800; margin-left: 2px; }
   .st-key-phone_links p { font-size: min(14px, 3.6vw) !important; white-space: nowrap; }
   .st-key-phone_links a { padding: 4px 6px; }
   [data-testid='stMainBlockContainer'] { padding: 4.4rem .75rem 2rem !important; }
