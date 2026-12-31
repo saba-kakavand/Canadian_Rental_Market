@@ -109,10 +109,15 @@
     #names .name { font: 700 12px/1.2 var(--sans); color: var(--navy); background: none; border: 0; padding: 6px 1px; min-height: 44px; display: flex; flex-direction: column; align-items: center; }
     #names .name i { font: 700 13px var(--sans); color: var(--muted); margin-top: 3px; }   /* the little x that removes the city */
     #numbers { background: rgba(255,255,255,.75); border-radius: 14px; margin-top: 8px; }
-    #numbers div + div { border-top: 1px solid #dbe8f2; }
+    #numbers div ~ div { border-top: 1px solid #dbe8f2; }
     #numbers b { font-size: min(14.5px, 3.6vw); font-weight: 600; padding: 12px 0; }
-    #numbers span { text-align: left; padding: 9px 0 9px 1.8vw; font-size: min(2.65vw, 11.5px); font-weight: 700; line-height: 1.35; white-space: nowrap; }
+    /* the header of a row is a button: tap it (or its little ?) to read what the row means */
+    #numbers button { font: 700 min(2.65vw, 11.5px)/1.35 var(--sans); color: var(--navy); text-align: left; white-space: nowrap; background: none; border: 0; padding: 9px 0 9px 1.8vw; }
     #numbers i { display: block; font-style: normal; font-weight: 400; color: var(--muted); }   /* the part of the balloon that shows it */
+    #numbers u { display: inline-block; width: 14px; height: 14px; box-sizing: border-box; margin-left: 5px; border: 1.2px solid var(--navy); border-radius: 50%;
+                 font: 700 10px/11.5px var(--sans); text-align: center; text-decoration: none; color: var(--navy); }
+    #numbers [aria-expanded="true"] u { background: var(--navy); color: #fff; }
+    #numbers .help { margin: 0; padding: 0 14px 13px 1.8vw; font-size: 13.5px; line-height: 1.45; }
   }
 </style>
 </head>
@@ -531,6 +536,14 @@ function moveFew() {
   });
   drawPicker(names);
 }
+// the short text behind each little ? in the table
+const HELP = {
+  height: "How much rent went up in one year. Every 1% lifts the balloon by the same step, so a 4% rise floats twice as high above the 0% line as 2%. Below the line, rent went down.",
+  size: "The average rent of a 2-bedroom. Twice the rent = twice as wide: a $2,000 balloon is twice as wide as a $1,000 one. The dashed outline is the Canadian average.",
+  colour: "How many rental homes are empty. Fewer empty homes = darker. The colour changes one shade per 1%, and 5% or more is the lightest.",
+  stripes: `How much more new tenants pay than people who stayed. 1 stripe = about ${BAND_STEP}% more, so 2 stripes = about ${2 * BAND_STEP}% more.`,
+};
+let openHelp = null;                                       // the one that is open now
 function drawPicker(names) {
   const full = names.length >= MAX_PICKED;
   addCity.disabled = full;
@@ -547,10 +560,10 @@ function drawPicker(names) {
       const word = Math.max(...shortName(name).split(/[ -]/).map(w => w.length)) + 1, column = Math.min(innerWidth, 520) * .74 / names.length;
       return `<button class="name" data-city="${esc(name)}" aria-label="Remove ${esc(name)}" style="font-size:${Math.max(8, Math.min(12, column / (word * .62)))}px">${esc(shortName(name))}<i>✕</i></button>`;
     }).join("");
-  const row = (title, part, value, format) => `<div><span>${title}<i>${part}</i></span>` + names.map(name => {
+  const row = (title, part, value, format) => `<div><button data-part="${part}" aria-expanded="${part === openHelp}">${title}<i>${part}<u>?</u></i></button>` + names.map(name => {
     const b = look(name, year), v = b ? value(b.c) : null;
     return `<b>${v === null ? "–" : format(v)}</b>`;
-  }).join("") + "</div>";
+  }).join("") + `</div><p class="help" data-part="${part}" ${part === openHelp ? "" : "hidden"}>${HELP[part]}</p>`;
   table.innerHTML = !names.length ? `<p style="margin: 0; padding: 14px; text-align: center">Add a city to see its balloon.</p>` : row("Rent rise", "height", c => c.change, pct) + row("Rent", "size", c => c.rent, money)
     + row("Empty homes", "colour", c => c.vacancy, v => v.toFixed(1) + "%")
     + row("New tenants", "stripes", c => c.premium, v => (v > 0 ? "+" : "") + v.toFixed(0) + "%");
@@ -558,6 +571,13 @@ function drawPicker(names) {
 document.getElementById("names").onclick = e => {          // tap a name to remove that city
   const name = e.target.closest(".name")?.dataset.city;
   if (name) { picked = picked.filter(n => n !== name); moveFew(); }
+};
+document.getElementById("numbers").onclick = e => {        // tap a ? to open its text, tap again to close it
+  const part = e.target.closest("button")?.dataset.part;
+  if (!part) return;
+  openHelp = part === openHelp ? null : part;
+  document.querySelectorAll("#numbers button").forEach(b => b.setAttribute("aria-expanded", b.dataset.part === openHelp));
+  document.querySelectorAll("#numbers .help").forEach(p => p.hidden = p.dataset.part !== openHelp);
 };
 addCity.onchange = () => { if (addCity.value) { picked.push(addCity.value); moveFew(); } };
 phoneScreen.addEventListener("change", moveFew);
